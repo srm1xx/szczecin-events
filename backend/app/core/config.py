@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me"
     cors_origins: str = "http://localhost:5173"
     city: str = "Szczecin"
+    scraper_user_agent: str = "SzczecinEventsBot/0.1 (student thesis project, ZUT Szczecin)"
+    scrape_interval_hours: int = 6
 
     @property
     def cors_origin_list(self) -> list[str]:

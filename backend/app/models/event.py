@@ -22,6 +22,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.config import EMBEDDING_DIM
 from app.models.base import Base, Timestamps, UUIDPk
+from app.models.source import Source
 from app.models.taxonomy import Category, Venue
 
 # f_unaccent is an IMMUTABLE wrapper over unaccent() created in the initial migration;
@@ -33,7 +34,7 @@ class Event(UUIDPk, Timestamps, Base):
     __tablename__ = "events"
     __table_args__ = (
         CheckConstraint(
-            "extraction_method IN ('jsonld', 'parser', 'llm', 'manual')", name="extraction_method"
+            "extraction_method IN ('api', 'jsonld', 'parser', 'llm', 'manual')", name="extraction_method"
         ),
         CheckConstraint("price_min IS NULL OR price_min >= 0", name="price_min_non_negative"),
         Index("ix_events_search_tsv", "search_tsv", postgresql_using="gin"),
@@ -94,3 +95,4 @@ class EventOccurrence(UUIDPk, Base):
     )
 
     event: Mapped[Event] = relationship(back_populates="occurrences")
+    source: Mapped[Source] = relationship()

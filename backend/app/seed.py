@@ -1,9 +1,9 @@
-"""Idempotent seed of reference data: categories and well-known Szczecin venues."""
+"""Idempotent seed of reference data: categories, well-known Szczecin venues and scraped sources."""
 
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import SessionLocal
-from app.models import Category, Venue
+from app.models import Category, Source, Venue
 
 CATEGORIES = [
     (
@@ -73,6 +73,13 @@ VENUES = [
     ("Teatr Polski", "ul. Swarożyca 5"),
 ]
 
+# (name, base_url, parser_key, crawl_delay_ms) – parser_key must exist in app.scraping.adapters.ADAPTERS
+SOURCES = [
+    ("Dom Kultury 13 Muz", "https://13muz.eu", "muz13", 2000),
+    ("Filharmonia im. Mieczysława Karłowicza", "https://filharmonia.szczecin.pl", "filharmonia", 3000),
+    ("Teatr Kana", "https://teatrkana.pl", "teatr_kana", 3000),
+]
+
 
 def seed() -> None:
     with SessionLocal.begin() as session:
@@ -91,8 +98,24 @@ def seed() -> None:
             .values([{"name": name, "address": address, "city": "Szczecin"} for name, address in VENUES])
             .on_conflict_do_nothing(index_elements=["name"])
         )
+        session.execute(
+            insert(Source)
+            .values(
+                [
+                    {
+                        "name": name,
+                        "base_url": url,
+                        "parser_key": key,
+                        "crawl_delay_ms": delay,
+                        "active": True,
+                    }
+                    for name, url, key, delay in SOURCES
+                ]
+            )
+            .on_conflict_do_nothing(index_elements=["base_url"])
+        )
 
 
 if __name__ == "__main__":
     seed()
-    print(f"Seeded {len(CATEGORIES)} categories and {len(VENUES)} venues.")
+    print(f"Seeded {len(CATEGORIES)} categories, {len(VENUES)} venues and {len(SOURCES)} sources.")
