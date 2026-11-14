@@ -43,103 +43,89 @@ export default function SourcesPage() {
   };
 
   return (
-    <>
-      <div className="title-row">
-        <div>
-          <h1>{t("sources.title")}</h1>
-          <p className="sub">
-            {sources.data && meta.data
-              ? t("sources.finding", {
-                  count: list.length,
-                  events: totalUpcoming,
-                  hours: meta.data.scrape_interval_hours,
-                })
-              : "\u00a0"}
-          </p>
-        </div>
+    <div className="wrap">
+      <div className="page-head">
+        <h1>{t("sources.title")}</h1>
+        <p>
+          {sources.data && meta.data
+            ? t("sources.finding", { count: list.length, events: totalUpcoming, hours: meta.data.scrape_interval_hours })
+            : "\u00a0"}
+        </p>
       </div>
 
-      <section className="panel" aria-label={t("sources.title")}>
-        {sources.isError ? (
-          <div className="state" role="alert">
-            {t("sources.error")}
-            <button type="button" className="btn" onClick={() => sources.refetch()}>
-              {t("events.retry")}
-            </button>
-          </div>
-        ) : (
-          <div className="table-wrap">
-            <table className="sources-table">
-              <thead>
-                <tr>
-                  <th>{t("sources.source")}</th>
-                  <th className="n">{t("sources.upcoming")}</th>
-                  <th>{t("sources.lastRun")}</th>
-                  <th>{t("sources.status")}</th>
-                  <th className="n">{t("sources.pages")}</th>
-                  <th className="n">{t("sources.newEvents")}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {sources.isPending
-                  ? Array.from({ length: 3 }, (_, i) => (
-                      <tr key={i}>
-                        <td colSpan={7}>
-                          <span className="skeleton" style={{ display: "block", height: 20 }} />
+      {sources.isError ? (
+        <div className="state" role="alert">
+          {t("sources.error")}
+          <button type="button" className="btn ink" onClick={() => sources.refetch()}>
+            {t("list.retry")}
+          </button>
+        </div>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("sources.source")}</th>
+                <th className="n">{t("sources.upcoming")}</th>
+                <th>{t("sources.lastRun")}</th>
+                <th>{t("sources.status")}</th>
+                <th className="n">{t("sources.pages")}</th>
+                <th className="n">{t("sources.newEvents")}</th>
+                <th>
+                  <span className="visually-hidden">{t("sources.run")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.isPending
+                ? Array.from({ length: 3 }, (_, i) => (
+                    <tr key={i}>
+                      <td colSpan={7}>
+                        <span className="skeleton" style={{ height: 24 }} />
+                      </td>
+                    </tr>
+                  ))
+                : list.map((source) => {
+                    const lastRun = source.last_run;
+                    const busy = isBusy(source.id);
+                    const status = busy ? "running" : lastRun?.status;
+                    return (
+                      <tr key={source.id}>
+                        <td>
+                          <strong>{source.name}</strong>
+                          <span className="sub">
+                            <a href={source.base_url} target="_blank" rel="noreferrer">
+                              {source.base_url.replace(/^https?:\/\//, "")}
+                            </a>
+                          </span>
+                        </td>
+                        <td className="n" data-label={t("sources.upcoming")}>{source.upcoming_events}</td>
+                        <td data-label={t("sources.lastRun")}>
+                          {lastRun ? (
+                            formatStamp(lastRun.finished_at ?? lastRun.started_at, lang)
+                          ) : (
+                            <span className="dash">{t("sources.never")}</span>
+                          )}
+                          {lastRun?.error && <span className="sub err">{lastRun.error}</span>}
+                        </td>
+                        <td data-label={t("sources.status")}>
+                          {status && <span className={STATUS_PILL[status]}>{t(`sources.statuses.${status}`)}</span>}
+                        </td>
+                        <td className="n" data-label={t("sources.pages")}>{lastRun?.pages_fetched ?? "—"}</td>
+                        <td className="n" data-label={t("sources.newEvents")}>{lastRun?.new_events ?? "—"}</td>
+                        <td className="n run-cell">
+                          <button type="button" className="btn ink" disabled={busy} onClick={() => run.mutate(source.id)}>
+                            {busy ? t("sources.running") : t("sources.run")}
+                          </button>
                         </td>
                       </tr>
-                    ))
-                  : list.map((source) => {
-                      const lastRun = source.last_run;
-                      const busy = isBusy(source.id);
-                      return (
-                        <tr key={source.id}>
-                          <td className="name">
-                            {source.name}
-                            <span className="sub">
-                              <a href={source.base_url} target="_blank" rel="noreferrer">
-                                {source.base_url.replace(/^https?:\/\//, "")}
-                              </a>
-                            </span>
-                          </td>
-                          <td className="n">{source.upcoming_events}</td>
-                          <td>
-                            {lastRun ? (
-                              formatStamp(lastRun.finished_at ?? lastRun.started_at, lang)
-                            ) : (
-                              <span className="dash">{t("sources.never")}</span>
-                            )}
-                            {lastRun?.error && <span className="sub err">{lastRun.error}</span>}
-                          </td>
-                          <td>
-                            {lastRun && (
-                              <span className={STATUS_PILL[busy ? "running" : lastRun.status]}>
-                                {t(`sources.statuses.${busy ? "running" : lastRun.status}`)}
-                              </span>
-                            )}
-                          </td>
-                          <td className="n">{lastRun?.pages_fetched ?? "—"}</td>
-                          <td className="n">{lastRun?.new_events ?? "—"}</td>
-                          <td className="n">
-                            <button
-                              type="button"
-                              className="btn"
-                              disabled={busy}
-                              onClick={() => run.mutate(source.id)}
-                            >
-                              {busy ? t("sources.running") : t("sources.run")}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                    );
+                  })}
+            </tbody>
+          </table>
+        </div>
+      )}
       <p className="note">{t("sources.note")}</p>
-    </>
+    </div>
   );
 }

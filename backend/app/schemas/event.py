@@ -19,6 +19,8 @@ class VenueOut(ORMModel):
     name: str
     address: str | None
     city: str
+    lat: float | None
+    lng: float | None
 
 
 class EventSummary(ORMModel):

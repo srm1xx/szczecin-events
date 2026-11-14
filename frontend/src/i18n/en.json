@@ -1,46 +1,98 @@
 {
   "nav": {
-    "events": "Events",
+    "home": "Szczecin Events — home",
     "sources": "Data sources",
     "menu": "Menu",
     "close": "Close",
-    "city": "Szczecin",
-    "language": "Language"
+    "language": "Language",
+    "themeToDark": "Switch to dark mode",
+    "themeToLight": "Switch to light mode",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light"
   },
-  "events": {
+  "tabs": {
+    "koncert": "Concerts",
+    "teatr": "Theatre",
+    "wystawa": "Exhibitions",
+    "dzieci": "For kids",
+    "spotkanie": "Talks",
+    "film": "Film",
+    "festiwal": "Festivals",
+    "edukacja": "Education",
+    "impreza": "Parties",
+    "sport": "Sport",
+    "inne": "Other"
+  },
+  "search": {
+    "placeholder": "Search events, venues, artists",
+    "label": "Search events"
+  },
+  "home": {
     "title": "Events in Szczecin",
-    "finding": "Today: {{today}} · upcoming: {{total}} · sources: {{sources}}",
-    "findingEmpty": "No upcoming events",
-    "updated": "Updated {{time}}",
-    "days": "Next 14 days",
-    "allDays": "All days",
+    "sub_one": "{{count}} concert, play or exhibition from {{sources}} sources",
+    "sub_other": "{{count}} concerts, plays and exhibitions from {{sources}} sources",
+    "updated": "updated {{time}}",
+    "featured": "Coming up",
+    "pager": "{{page}} of {{pages}}",
+    "prev": "Previous",
+    "next": "Next",
+    "photo": "Wały Chrobrego on the Oder"
+  },
+  "filters": {
+    "all": "All",
+    "when": "When",
+    "anytime": "Any date",
     "today": "Today",
-    "dayCount_one": "{{count}} event",
-    "dayCount_other": "{{count}} events",
-    "search": "Search: concert, jazz, play…",
-    "searchLabel": "Search events",
-    "allCategories": "All",
-    "freeOnly": "Free",
-    "range": "{{shown}} of {{total}}",
-    "more": "Show more",
+    "tomorrow": "Tomorrow",
+    "weekend": "This weekend",
+    "week": "Next 7 days",
     "free": "Free entry",
-    "until": "until {{date}}",
-    "ongoing": "Ongoing",
-    "empty": "No events match these filters.",
     "clear": "Clear filters",
+    "venue": "{{name}}",
+    "removeVenue": "Remove venue filter"
+  },
+  "list": {
+    "title": "All events in Szczecin",
+    "titleCategory": "{{category}} in Szczecin",
+    "titleSearch": "Results for “{{q}}”",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events",
+    "more": "Show more",
+    "shown": "{{shown}} of {{total}}",
+    "free": "Free entry",
+    "from": "From {{price}}",
+    "details": "Details",
+    "ongoing": "Ongoing",
+    "until": "until {{date}}",
+    "empty": "Nothing matches these filters.",
     "error": "Couldn't load events.",
     "retry": "Try again",
-    "venueFilter": "Venue: {{name}}"
+    "view": "View",
+    "viewList": "List",
+    "viewMap": "Map"
+  },
+  "map": {
+    "title": "On the map",
+    "label": "Map of event venues in Szczecin",
+    "events_one": "{{count}} event",
+    "events_other": "{{count}} events",
+    "show": "Show events",
+    "all": "All venues",
+    "googleMaps": "Open in Google Maps",
+    "directions": "Get directions",
+    "noPins": "These events have no map location yet."
   },
   "event": {
     "back": "All events",
-    "openSource": "Open source page",
+    "openSource": "Tickets and details",
     "addToCalendar": "Add to calendar",
-    "description": "Description",
+    "description": "About the event",
     "noDescription": "The source gives no description. Full details are on the organiser's page.",
+    "where": "Getting there",
     "details": "Details",
     "when": "When",
-    "where": "Where",
+    "place": "Venue",
     "price": "Price",
     "priceUnknown": "The source gives no price",
     "category": "Category",
@@ -55,7 +107,6 @@
     },
     "moreAt": "More at {{venue}}",
     "viewAll": "All at this venue",
-    "noMoreAt": "No other upcoming events at this venue.",
     "notFound": "Event not found.",
     "until": "until {{date}}"
   },
@@ -73,6 +124,12 @@
     "never": "Not run yet",
     "statuses": { "success": "Success", "failed": "Failed", "running": "Running" },
     "error": "Couldn't load the sources.",
-    "note": "The collector honours robots.txt and keeps a delay between requests to the same server."
+    "note": "The collector honours robots.txt and keeps a delay between requests to the same server. Venue locations come from OpenStreetMap (Nominatim)."
+  },
+  "footer": {
+    "about": "An aggregator of cultural events in Szczecin. Collected automatically from organisers' websites; details and tickets are always at the source.",
+    "thesis": "Engineering thesis, West Pomeranian University of Technology in Szczecin",
+    "photo": "Photo: “Szczecin – Wały Chrobrego” by Radosław Drożdżewski, CC BY-SA 4.0, Wikimedia Commons",
+    "map": "Map and venue locations: © OpenStreetMap contributors"
   }
 }

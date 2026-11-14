@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     city: str = "Szczecin"
     scraper_user_agent: str = "SzczecinEventsBot/0.1 (student thesis project, ZUT Szczecin)"
     scrape_interval_hours: int = 6
+    # sent to Nominatim with every lookup, as its usage policy asks
+    contact_email: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:

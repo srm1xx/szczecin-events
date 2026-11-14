@@ -1,82 +1,175 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
-import { CalendarIcon, CloseIcon, Mark, MenuIcon, SourcesIcon } from "./components/icons";
-import { setLanguage } from "./i18n";
+import { CloseIcon, Mark, MenuIcon, MoonIcon, SunIcon } from "./components/icons";
+import { SearchField } from "./components/SearchField";
+import { type Language, LANGUAGES, setLanguage } from "./i18n";
+import { useTheme } from "./lib/theme";
 
-function Brand() {
-  const { t } = useTranslation();
+const NAV_CATEGORIES = ["koncert", "teatr", "wystawa", "dzieci"] as const;
+
+function LanguageSwitch() {
+  const { t, i18n } = useTranslation();
   return (
-    <div className="brand">
-      <Mark />
-      <div>
-        <div className="brand-name">Szczecin Events</div>
-        <div className="brand-scope">{t("nav.city")}</div>
-      </div>
+    <div className="lang" role="group" aria-label={t("nav.language")}>
+      {LANGUAGES.map((lang: Language) => (
+        <button
+          key={lang}
+          type="button"
+          lang={lang}
+          aria-pressed={i18n.language === lang}
+          aria-label={lang === "pl" ? "Polski" : "English"}
+          onClick={() => setLanguage(lang)}
+        >
+          {lang.toUpperCase()}
+        </button>
+      ))}
     </div>
   );
 }
 
-export default function App() {
-  const { t, i18n } = useTranslation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
+function ThemeButton() {
+  const { t } = useTranslation();
+  const [theme, setTheme] = useTheme();
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      className="icon-btn"
+      aria-label={dark ? t("nav.themeToLight") : t("nav.themeToDark")}
+      title={dark ? t("nav.themeToLight") : t("nav.themeToDark")}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+}
 
-  useEffect(() => setMenuOpen(false), [location.pathname]);
+function NavLinks() {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  return (
+    <>
+      {NAV_CATEGORIES.map((slug) => (
+        <Link
+          key={slug}
+          to={`/?cat=${slug}`}
+          aria-current={location.pathname === "/" && params.get("cat") === slug ? "page" : undefined}
+        >
+          {t(`tabs.${slug}`)}
+        </Link>
+      ))}
+      <NavLink to="/sources">{t("nav.sources")}</NavLink>
+    </>
+  );
+}
+
+function SiteFooter() {
+  const { t } = useTranslation();
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <p className="footer-name">Szczecin Events</p>
+        <div className="footer-grid">
+          <p>{t("footer.about")}</p>
+          <nav aria-label="Szczecin Events">
+            <NavLinks />
+          </nav>
+          <p>{t("footer.thesis")}</p>
+        </div>
+        <div className="footer-credits">
+          <a href="https://commons.wikimedia.org/w/index.php?curid=162211656" target="_blank" rel="noreferrer">
+            {t("footer.photo")}
+          </a>
+          <span>{t("footer.map")}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function App() {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const onPhoto = location.pathname === "/";
+  const [theme, setTheme] = useTheme();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+  }, [menuOpen]);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <Brand />
-        <button
-          type="button"
-          className="btn ghost icon-btn menu-toggle"
-          aria-label={t("nav.menu")}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(true)}
-        >
-          <MenuIcon />
-        </button>
-      </header>
-
-      <aside className={menuOpen ? "sidebar open" : "sidebar"}>
-        <button
-          type="button"
-          className="btn ghost icon-btn sheet-close"
-          aria-label={t("nav.close")}
-          onClick={() => setMenuOpen(false)}
-        >
-          <CloseIcon />
-        </button>
-        <Brand />
-        <nav aria-label="Szczecin Events">
-          <NavLink to="/" end className="nav-item">
-            <CalendarIcon />
-            {t("nav.events")}
-          </NavLink>
-          <NavLink to="/sources" className="nav-item">
-            <SourcesIcon />
-            {t("nav.sources")}
-          </NavLink>
-        </nav>
-        <div className="bottom">
-          <span className="label" id="lang-label">
-            {t("nav.language")}
-          </span>
-          <div className="segmented" role="group" aria-labelledby="lang-label">
-            {(["pl", "en"] as const).map((lang) => (
-              <button key={lang} type="button" aria-pressed={i18n.language === lang} onClick={() => setLanguage(lang)}>
-                {lang === "pl" ? "Polski" : "English"}
-              </button>
-            ))}
+    <>
+      <header className={onPhoto ? "site-header on-photo" : "site-header"}>
+        <div className="wrap">
+          <Link to="/" className="brand" aria-label={t("nav.home")}>
+            <Mark size={30} />
+            Szczecin Events
+          </Link>
+          <SearchField className="header-search" />
+          <nav className="header-nav" aria-label="Szczecin Events">
+            <NavLinks />
+          </nav>
+          <div className="header-tools">
+            <LanguageSwitch />
+            <ThemeButton />
+            <button
+              type="button"
+              className="icon-btn menu-btn"
+              aria-label={t("nav.menu")}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <MenuIcon />
+            </button>
           </div>
         </div>
-      </aside>
+      </header>
 
-      <main className="canvas">
+      {menuOpen && (
+        <div className="sheet" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
+          <div className="sheet-top">
+            <Link to="/" className="brand">
+              <Mark size={30} />
+              Szczecin Events
+            </Link>
+            <button type="button" className="icon-btn" aria-label={t("nav.close")} onClick={() => setMenuOpen(false)}>
+              <CloseIcon />
+            </button>
+          </div>
+          <nav aria-label="Szczecin Events">
+            <NavLinks />
+          </nav>
+          <div className="setting">
+            <span>{t("nav.language")}</span>
+            <LanguageSwitch />
+          </div>
+          <div className="setting">
+            <span>{t("nav.theme")}</span>
+            <div className="lang" role="group" aria-label={t("nav.theme")}>
+              {(["light", "dark"] as const).map((value) => (
+                <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)}>
+                  {t(`nav.${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <main>
         <Outlet />
       </main>
-    </div>
+      <SiteFooter />
+    </>
   );
 }

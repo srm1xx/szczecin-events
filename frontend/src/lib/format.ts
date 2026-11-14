@@ -37,6 +37,45 @@ export function addDays(day: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+export const DATE_PRESETS = ["today", "tomorrow", "weekend", "week"] as const;
+export type DatePreset = (typeof DATE_PRESETS)[number];
+
+/** The API's from/to for a date chip, in Szczecin's calendar. */
+export function presetRange(preset: DatePreset | null): { from?: string; to?: string } {
+  if (!preset) return {};
+  const today = todayLocal();
+  const span = (first: string, last: string) => ({ from: dayBounds(first).from, to: dayBounds(last).to });
+  switch (preset) {
+    case "today":
+      return span(today, today);
+    case "tomorrow":
+      return span(addDays(today, 1), addDays(today, 1));
+    case "week":
+      return span(today, addDays(today, 6));
+    case "weekend": {
+      const weekday = new Date(`${today}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+      if (weekday === 0) return span(today, today);
+      if (weekday === 6) return span(today, addDays(today, 1));
+      return span(addDays(today, 6 - weekday), addDays(today, 7 - weekday));
+    }
+  }
+}
+
+export const googleMapsUrl = (lat: number, lng: number) =>
+  `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+export const googleDirectionsUrl = (lat: number, lng: number) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+export function formatShortDate(iso: string, lang: string): string {
+  return new Intl.DateTimeFormat(localeOf(lang), { timeZone: TIME_ZONE, day: "numeric", month: "short" }).format(
+    new Date(iso),
+  );
+}
+
+export function formatWeekday(iso: string, lang: string): string {
+  return new Intl.DateTimeFormat(localeOf(lang), { timeZone: TIME_ZONE, weekday: "short" }).format(new Date(iso));
+}
+
 export function formatTime(iso: string, lang: string): string {
   return new Intl.DateTimeFormat(localeOf(lang), { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }).format(
     new Date(iso),

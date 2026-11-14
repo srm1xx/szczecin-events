@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
-import { calendarUrl, getEvent, getEvents } from "../api/client";
-import { EventRow, PriceCell } from "../components/EventRow";
-import { BackIcon, CalendarIcon, ExternalIcon } from "../components/icons";
-import { Thumb } from "../components/Thumb";
-import { categoryName, formatDateTime, localDate, todayLocal } from "../lib/format";
+import { calendarUrl, type EventDetail, type EventSummary, getEvent, getEvents } from "../api/client";
+import { EventCard, usePriceLabel } from "../components/EventRow";
+import { BackIcon, CalendarIcon, ExternalIcon, PinIcon, RouteIcon } from "../components/icons";
+import { Media } from "../components/Media";
+import { VenueMap } from "../components/VenueMap";
+import { categoryName, formatDateTime, googleDirectionsUrl, googleMapsUrl, localDate } from "../lib/format";
 
 export default function EventPage() {
   const { id = "" } = useParams();
@@ -17,7 +19,7 @@ export default function EventPage() {
   const venueId = event.data?.venue?.id;
   const sameVenue = useQuery({
     queryKey: ["events", "venue", venueId],
-    queryFn: () => getEvents({ venueId }, {}, 1, 6),
+    queryFn: () => getEvents({ venueId }, {}, 1, 5),
     enabled: Boolean(venueId),
   });
 
@@ -30,47 +32,71 @@ export default function EventPage() {
 
   if (event.isPending) {
     return (
-      <>
+      <div className="wrap">
         {back}
-        <div className="event-head" aria-busy="true">
-          <span className="skeleton" style={{ width: 112, height: 112 }} />
-          <div style={{ display: "grid", gap: 10 }}>
-            <span className="skeleton" style={{ height: 32, width: "50%" }} />
-            <span className="skeleton" style={{ height: 16, width: "35%" }} />
+        <div className="event-top" aria-busy="true">
+          <span className="skeleton" style={{ aspectRatio: "4 / 3" }} />
+          <div style={{ display: "grid", gap: 16 }}>
+            <span className="skeleton" style={{ height: 48, width: "80%" }} />
+            <span className="skeleton" style={{ height: 24, width: "50%" }} />
           </div>
         </div>
-      </>
+      </div>
     );
   }
   if (event.isError || !event.data) {
     return (
-      <>
+      <div className="wrap">
         {back}
-        <div className="panel state">{t("event.notFound")}</div>
-      </>
+        <div className="state">{t("event.notFound")}</div>
+      </div>
     );
   }
 
   const e = event.data;
+  return <EventView event={e} back={back} others={(sameVenue.data?.items ?? []).filter((o) => o.id !== e.id).slice(0, 4)} lang={lang} />;
+}
+
+function EventView({
+  event: e,
+  back,
+  others,
+  lang,
+}: {
+  event: EventDetail;
+  back: ReactNode;
+  others: EventSummary[];
+  lang: string;
+}) {
+  const { t } = useTranslation();
+  const { label: price } = usePriceLabel(e);
   const place = e.venue?.name ?? e.location_raw;
   const multiDay = e.ends_at && localDate(e.ends_at) !== localDate(e.starts_at);
-  const others = (sameVenue.data?.items ?? []).filter((other) => other.id !== e.id).slice(0, 5);
-  const primarySource = e.sources[0];
+  const source = e.sources[0];
+  const located = e.venue && e.venue.lat != null && e.venue.lng != null ? e.venue : null;
 
   return (
-    <>
+    <div className="wrap">
       {back}
-      <header className="event-head">
-        <Thumb event={e} size={112} />
-        <div>
+      <section className="event-top">
+        <div className="event-media">
+          <Media event={e} eager />
+        </div>
+        <div className="event-intro">
           <h1>{e.title}</h1>
-          <p className="sub">
-            {[formatDateTime(e.starts_at, lang), place].filter(Boolean).join(" · ")}
+          <p className="event-when">
+            {formatDateTime(e.starts_at, lang)}
+            {multiDay && e.ends_at && ` – ${formatDateTime(e.ends_at, lang)}`}
           </p>
-          <div className="actions">
-            {primarySource && (
-              <a className="btn primary" href={primarySource.url} target="_blank" rel="noreferrer">
-                {t("event.openSource")}
+          {place && (
+            <p className="event-where">
+              {[place, e.venue?.address].filter(Boolean).join(", ")}
+            </p>
+          )}
+          <div className="event-actions">
+            {source && (
+              <a className="btn primary" href={source.url} target="_blank" rel="noreferrer">
+                {price ? `${t("event.openSource")} · ${price}` : t("event.openSource")}
                 <ExternalIcon />
               </a>
             )}
@@ -80,10 +106,18 @@ export default function EventPage() {
             </a>
           </div>
         </div>
-      </header>
+      </section>
 
-      <div className="detail-stack">
-        <section className="panel facts-panel" aria-label={t("event.details")}>
+      <section className="event-body">
+        <div>
+          <h2>{t("event.description")}</h2>
+          {e.description ? (
+            <p className="description" lang={e.lang ?? undefined}>
+              {e.description}
+            </p>
+          ) : (
+            <p className="description none">{t("event.noDescription")}</p>
+          )}
           <dl className="facts">
             <div>
               <dt>{t("event.when")}</dt>
@@ -94,24 +128,9 @@ export default function EventPage() {
                 )}
               </dd>
             </div>
-            {place && (
-              <div>
-                <dt>{t("event.where")}</dt>
-                <dd>
-                  {place}
-                  {e.venue?.address && <span className="sub">{e.venue.address}</span>}
-                </dd>
-              </div>
-            )}
             <div>
               <dt>{t("event.price")}</dt>
-              <dd>
-                {e.is_free || e.price_min != null ? (
-                  <PriceCell event={e} />
-                ) : (
-                  <span className="dash">{t("event.priceUnknown")}</span>
-                )}
-              </dd>
+              <dd>{price ?? <span className="dash">{t("event.priceUnknown")}</span>}</dd>
             </div>
             {e.category && (
               <div>
@@ -122,10 +141,10 @@ export default function EventPage() {
             <div>
               <dt>{t("event.sources")}</dt>
               <dd>
-                {e.sources.map((source) => (
-                  <span key={source.url} className="sub">
-                    <a href={source.url} target="_blank" rel="noreferrer">
-                      {source.source_name}
+                {e.sources.map((s) => (
+                  <span key={s.url} className="sub">
+                    <a href={s.url} target="_blank" rel="noreferrer">
+                      {s.source_name}
                     </a>
                   </span>
                 ))}
@@ -136,51 +155,49 @@ export default function EventPage() {
               <dd>{t(`event.methods.${e.extraction_method}`)}</dd>
             </div>
           </dl>
-        </section>
+        </div>
 
-        <section className="panel">
-          <header>
-            <h2>{t("event.description")}</h2>
-          </header>
-          {e.description ? (
-            <p className="description" lang={e.lang ?? undefined}>
-              {e.description}
-            </p>
-          ) : (
-            <p className="description none">{t("event.noDescription")}</p>
-          )}
-        </section>
-
-        {e.venue && (
-          <section className="panel">
-            <header>
-              <h2>{t("event.moreAt", { venue: e.venue.name })}</h2>
-              {others.length > 0 && (
-                <Link className="card-link" to={`/?venue=${e.venue.id}`}>
-                  {t("event.viewAll")}
-                </Link>
-              )}
-            </header>
-            {sameVenue.isPending ? (
-              <span className="skeleton" style={{ display: "block", height: 56 }} />
-            ) : others.length ? (
-              others.map((other) => {
-                const start = localDate(other.starts_at);
-                return (
-                  <EventRow
-                    key={other.id}
-                    event={other}
-                    day={start < todayLocal() ? todayLocal() : start}
-                    withDate
-                  />
-                );
-              })
-            ) : (
-              <div className="empty">{t("event.noMoreAt")}</div>
+        {place && (
+          <aside className="where-card" aria-labelledby="where-title">
+            {located && (
+              <VenueMap pins={[{ venue: located, count: 1 }]} showCounts={false} label={t("map.label")} />
             )}
-          </section>
+            <div className="where-text">
+              <h2 id="where-title" className="visually-hidden">
+                {t("event.where")}
+              </h2>
+              <strong>{place}</strong>
+              {e.venue?.address && <span className="muted">{e.venue.address}, Szczecin</span>}
+            </div>
+            {located && (
+              <div className="where-links">
+                <a className="btn ink" href={googleDirectionsUrl(located.lat!, located.lng!)} target="_blank" rel="noreferrer">
+                  <RouteIcon />
+                  {t("map.directions")}
+                </a>
+                <a className="btn" href={googleMapsUrl(located.lat!, located.lng!)} target="_blank" rel="noreferrer">
+                  <PinIcon />
+                  Google Maps
+                </a>
+              </div>
+            )}
+          </aside>
         )}
-      </div>
-    </>
+      </section>
+
+      {e.venue && others.length > 0 && (
+        <section className="more" aria-labelledby="more-title">
+          <div className="more-head">
+            <h2 id="more-title">{t("event.moreAt", { venue: e.venue.name })}</h2>
+            <Link to={`/?venue=${e.venue.id}`}>{t("event.viewAll")}</Link>
+          </div>
+          <div className="cards">
+            {others.map((other, index) => (
+              <EventCard key={other.id} event={other} index={index} onGround />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

@@ -9,8 +9,8 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.db import get_db
-from app.models import Event, EventOccurrence
-from app.schemas.event import EventDetail, EventPage, EventSourceOut, EventSummary
+from app.models import Event, EventOccurrence, Venue
+from app.schemas.event import EventDetail, EventPage, EventSourceOut, EventSummary, VenueOut
 from app.scraping.base import WARSAW
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -23,6 +23,7 @@ class EventFilters:
     free: bool | None
     price_max: float | None
     q: str | None
+    with_image: bool
 
 
 def event_filters(
@@ -31,12 +32,20 @@ def event_filters(
     free: bool | None = Query(None, description="Only free events"),
     price_max: float | None = Query(None, ge=0),
     q: str | None = Query(None, min_length=2, max_length=200, description="Full-text search"),
+    with_image: bool = Query(False, description="Only events whose source gives a picture"),
 ) -> EventFilters:
-    return EventFilters(category=category, venue_id=venue_id, free=free, price_max=price_max, q=q)
+    return EventFilters(
+        category=category, venue_id=venue_id, free=free, price_max=price_max, q=q, with_image=with_image
+    )
 
 
 class DayCount(BaseModel):
     date: date
+    count: int
+
+
+class VenuePin(BaseModel):
+    venue: VenueOut
     count: int
 
 
@@ -83,6 +92,27 @@ def day_counts(
         for offset in range(max(first, 0), min(last, days - 1) + 1):
             counts[offset] += 1
     return [DayCount(date=today + timedelta(days=i), count=count) for i, count in enumerate(counts)]
+
+
+@router.get("/venues", response_model=list[VenuePin])
+def venue_pins(
+    db: Session = Depends(get_db),
+    filters: EventFilters = Depends(event_filters),
+    date_from: datetime | None = Query(None, alias="from", description="Default: now"),
+    date_to: datetime | None = Query(None, alias="to"),
+) -> list[VenuePin]:
+    """Venues with coordinates and how many of the filtered events each one holds, for the map."""
+    matching = _apply_filters(
+        select(Event.venue_id), filters, date_from or datetime.now(UTC), date_to
+    ).subquery()
+    rows = db.execute(
+        select(Venue, func.count())
+        .join(matching, matching.c.venue_id == Venue.id)
+        .where(Venue.lat.is_not(None), Venue.lng.is_not(None))
+        .group_by(Venue.id)
+        .order_by(func.count().desc(), Venue.name)
+    ).all()
+    return [VenuePin(venue=VenueOut.model_validate(venue), count=count) for venue, count in rows]
 
 
 @router.get("/{event_id}", response_model=EventDetail)
@@ -159,6 +189,8 @@ def _apply_filters(
         stmt = stmt.where(Event.is_free.is_(True))
     if filters.price_max is not None:
         stmt = stmt.where(or_(Event.is_free.is_(True), Event.price_min <= filters.price_max))
+    if filters.with_image:
+        stmt = stmt.where(Event.image_url.is_not(None))
     if filters.q:
         stmt = _apply_search(stmt, filters.q)
     return stmt

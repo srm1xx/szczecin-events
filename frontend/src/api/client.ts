@@ -1,5 +1,14 @@
 export type Category = { slug: string; name_pl: string; name_en: string };
-export type Venue = { id: string; name: string; address: string | null; city: string };
+export type Venue = {
+  id: string;
+  name: string;
+  address: string | null;
+  city: string;
+  lat: number | null;
+  lng: number | null;
+};
+export type VenuePin = { venue: Venue; count: number };
+export type DateRange = { from?: string; to?: string };
 
 export type EventSummary = {
   id: string;
@@ -54,6 +63,7 @@ export type EventFilters = {
   category?: string[];
   free?: boolean;
   venueId?: string;
+  withImage?: boolean;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -68,22 +78,26 @@ function filterParams(filters: EventFilters): URLSearchParams {
   filters.category?.forEach((slug) => params.append("category", slug));
   if (filters.free) params.set("free", "true");
   if (filters.venueId) params.set("venue_id", filters.venueId);
+  if (filters.withImage) params.set("with_image", "true");
   return params;
 }
 
-export function getEvents(
-  filters: EventFilters,
-  range: { from?: string; to?: string },
-  page: number,
-  pageSize = 50,
-): Promise<EventPage> {
+function rangeParams(filters: EventFilters, range: DateRange): URLSearchParams {
   const params = filterParams(filters);
   if (range.from) params.set("from", range.from);
   if (range.to) params.set("to", range.to);
+  return params;
+}
+
+export function getEvents(filters: EventFilters, range: DateRange, page: number, pageSize = 50): Promise<EventPage> {
+  const params = rangeParams(filters, range);
   params.set("page", String(page));
   params.set("page_size", String(pageSize));
   return request(`/events?${params}`);
 }
+
+export const getVenuePins = (filters: EventFilters, range: DateRange) =>
+  request<VenuePin[]>(`/events/venues?${rangeParams(filters, range)}`);
 
 export function getDayCounts(filters: EventFilters, days = 14): Promise<DayCount[]> {
   const params = filterParams(filters);

@@ -1,5 +1,6 @@
 """Idempotent seed of reference data: categories, well-known Szczecin venues and scraped sources."""
 
+from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import SessionLocal
@@ -71,6 +72,10 @@ VENUES = [
     ("Trafostacja Sztuki", "ul. Świętego Ducha 4"),
     ("Teatr Współczesny", "Wały Chrobrego 3"),
     ("Teatr Polski", "ul. Swarożyca 5"),
+    ("Teatr Kana", "plac św. św. Piotra i Pawła 4"),
+    ("Dom Kultury „13 Muz”", "Plac Żołnierza Polskiego 2"),
+    ("Galeria Tworzę się", "Plac Żołnierza Polskiego 2"),
+    ("Kościół pw. Świętych Piotra i Pawła", "ul. Tadeusza Mazowieckiego 1"),
 ]
 
 # (name, base_url, parser_key, crawl_delay_ms) – parser_key must exist in app.scraping.adapters.ADAPTERS
@@ -93,10 +98,15 @@ def seed() -> None:
             )
             .on_conflict_do_nothing(index_elements=["slug"])
         )
+        venue_insert = insert(Venue).values(
+            [{"name": name, "address": address, "city": "Szczecin"} for name, address in VENUES]
+        )
+        # a venue first created by a scraper has no address; fill it in without overwriting one it has
         session.execute(
-            insert(Venue)
-            .values([{"name": name, "address": address, "city": "Szczecin"} for name, address in VENUES])
-            .on_conflict_do_nothing(index_elements=["name"])
+            venue_insert.on_conflict_do_update(
+                index_elements=["name"],
+                set_={"address": func.coalesce(Venue.address, venue_insert.excluded.address)},
+            )
         )
         session.execute(
             insert(Source)
