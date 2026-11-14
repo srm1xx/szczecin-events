@@ -37,7 +37,7 @@
     "updated": "zaktualizowano {{time}}",
     "featured": "Najbliższe wydarzenia",
     "byCategory": "Wyróżnione w kategoriach",
-    "byCategorySub": "Najbliższe wydarzenia z zdjęciem w każdej głównej kategorii.",
+    "topCategory": "Top {{category}} — Szczecin",
     "seeAll": "Zobacz wszystkie",
     "pager": "{{page}} z {{pages}}",
     "prev": "Poprzednie",
@@ -60,7 +60,6 @@
   "list": {
     "title": "Wszystkie wydarzenia w Szczecinie",
     "titleCategory": "{{category}} w Szczecinie",
-    "titleDay": "Wydarzenia · {{day}}",
     "titleSearch": "Wyniki dla „{{q}}”",
     "count_one": "{{count}} wydarzenie",
     "count_few": "{{count}} wydarzenia",
@@ -78,7 +77,6 @@
     "retry": "Spróbuj ponownie",
     "view": "Widok",
     "viewList": "Lista",
-    "viewCalendar": "Kalendarz",
     "viewMap": "Mapa"
   },
   "map": {

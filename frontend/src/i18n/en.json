@@ -35,8 +35,8 @@
     "updated": "updated {{time}}",
     "featured": "Coming up",
     "byCategory": "Top in each category",
-    "byCategorySub": "Upcoming events with photos across the main categories.",
-    "seeAll": "See all",
+    "topCategory": "Top Szczecin {{category}}",
+    "seeAll": "View All",
     "pager": "{{page}} of {{pages}}",
     "prev": "Previous",
     "next": "Next",
@@ -58,7 +58,6 @@
   "list": {
     "title": "All events in Szczecin",
     "titleCategory": "{{category}} in Szczecin",
-    "titleDay": "Events · {{day}}",
     "titleSearch": "Results for “{{q}}”",
     "count_one": "{{count}} event",
     "count_other": "{{count}} events",
@@ -74,7 +73,6 @@
     "retry": "Try again",
     "view": "View",
     "viewList": "List",
-    "viewCalendar": "Calendar",
     "viewMap": "Map"
   },
   "map": {
