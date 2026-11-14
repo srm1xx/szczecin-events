@@ -1,3 +1,5 @@
+name: szczecin-events
+
 services:
   db:
     image: pgvector/pgvector:pg17
