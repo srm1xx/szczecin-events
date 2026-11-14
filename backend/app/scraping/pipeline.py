@@ -12,7 +12,7 @@ from app.models import Event, EventOccurrence, RawDocument, ScrapeRun, Source, V
 from app.scraping.adapters import ADAPTERS
 from app.scraping.base import WARSAW, FetchedPage, ScrapedEvent
 from app.scraping.http import PoliteClient
-from app.scraping.normalize import dedup_key, guess_category
+from app.scraping.normalize import dedup_key, guess_category, split_cancelled
 
 log = logging.getLogger(__name__)
 
@@ -82,7 +82,8 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
             EventOccurrence.source_id == source.id, EventOccurrence.source_url == scraped.url
         )
     )
-    if scraped.cancelled:
+    scraped.title, cancelled_in_title = split_cancelled(scraped.title)
+    if scraped.cancelled or cancelled_in_title:
         if occurrence is not None:
             _remove_occurrence(session, occurrence)
         return False

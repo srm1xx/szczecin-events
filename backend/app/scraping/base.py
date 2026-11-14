@@ -40,6 +40,28 @@ class ScrapedEvent:
             raise ValueError(f"starts_at must be timezone-aware: {self.url}")
 
 
+def month_starts(today: date, count: int) -> list[date]:
+    """The first day of this month and of the `count - 1` months after it."""
+    first = today.replace(day=1)
+    return [
+        date(first.year + (first.month - 1 + i) // 12, (first.month - 1 + i) % 12 + 1, 1)
+        for i in range(count)
+    ]
+
+
+_PAGE_BREAK = "\n<!-- szczecin-events: page break -->\n"
+
+
+def combine_pages(url: str, bodies: list[str]) -> FetchedPage:
+    """One page out of several, for calendars whose multi-day entries must be merged across months."""
+    return FetchedPage(url=url, body=_PAGE_BREAK.join(bodies))
+
+
+def split_pages(page: FetchedPage) -> list[str]:
+    """The separate documents of a combined page; an HTML parser stops at the first </html>."""
+    return page.body.split(_PAGE_BREAK)
+
+
 class SourceAdapter(Protocol):
     key: str
 

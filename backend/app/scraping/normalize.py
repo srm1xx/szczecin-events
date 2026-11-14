@@ -13,16 +13,64 @@ _PRICE_RE = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(?:z[lł]|pln)", re.I)
 # Checked in order; the first category whose stem appears in the (unaccented, lowercased) text wins.
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("dzieci", ("dla dzieci", "familijn", "rodzinn", "bajk", "malucho")),
-    ("edukacja", ("warsztat", "wyklad", "autorsk", "ksiazk", "konferencj", "szkoleni", "lekcj", "seminar")),
+    (
+        "edukacja",
+        (
+            "warsztat",
+            "wyklad",
+            "autorsk",
+            "ksiazk",
+            "konferencj",
+            "szkoleni",
+            " lekcj",
+            "seminar",
+            "zwiedzan",
+        ),
+    ),
     ("film", (" film", " kino", "seans")),
     ("koncert", ("koncert", "recital", "symfoni", "jazz", "orkiestr", "kameraln")),
-    ("teatr", ("spektakl", "teatr", "monodram", "przedstawieni", "opera", "balet", "kabaret", "musical")),
+    (
+        "teatr",
+        (
+            "spektakl",
+            "teatr",
+            "monodram",
+            "przedstawieni",
+            "opera",
+            "balet",
+            "kabaret",
+            "musical",
+            "stand up",
+        ),
+    ),
     ("wystawa", ("wystaw", "galeri", "wernisaz", "ekspozycj", "malarstw", "fotografi")),
-    ("festiwal", ("festiwal", "jarmark")),
+    ("festiwal", ("festiwal", "jarmark", " targi ")),
     ("impreza", ("potancowk", "dancing", "impreza", " dj ")),
-    ("sport", ("mecz", " bieg ", "turniej", "zawody", "joga", "fitness")),
+    ("sport", ("mecz", " bieg ", "turniej", "zawody", "joga", "fitness", " ksw ", " mma ", "boks")),
     ("spotkanie", ("spotkani", "dyskusj", "debat", "meetup")),
 ]
+
+
+# Genitive month names as they appear in dates ("8 listopada"), keyed by their folded stem.
+PL_MONTHS = {
+    "stycz": 1,
+    "lut": 2,
+    "mar": 3,
+    "kwie": 4,
+    "maj": 5,
+    "czerw": 6,
+    "lip": 7,
+    "sierp": 8,
+    "wrze": 9,
+    "pazdz": 10,
+    "listop": 11,
+    "grud": 12,
+}
+
+
+def month_number(name: str) -> int | None:
+    folded = fold(name)
+    return next((number for stem, number in PL_MONTHS.items() if folded.startswith(stem)), None)
 
 
 def clean_text(value: str | None) -> str | None:
@@ -55,6 +103,15 @@ def parse_price(text: str | None) -> tuple[Decimal | None, Decimal | None, bool 
         return None, None, None
     low, high = min(prices), max(prices)
     return low, high, high == 0
+
+
+_CANCELLED_RE = re.compile(r"^\s*odwołan[aey]\s*[:!–-]+\s*", re.I)
+
+
+def split_cancelled(title: str) -> tuple[str, bool]:
+    """'ODWOŁANE: Loft Mini Champs' -> ('Loft Mini Champs', True)."""
+    match = _CANCELLED_RE.match(title)
+    return (title[match.end() :], True) if match else (title, False)
 
 
 def dedup_key(title: str, starts_at: datetime) -> str:

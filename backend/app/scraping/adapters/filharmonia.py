@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup, Tag
 
 from app.scraping.base import FetchedPage, ScrapedEvent
 from app.scraping.http import PoliteClient
-from app.scraping.normalize import clean_text
+from app.scraping.normalize import clean_text, fold
 
 LIST_URL = "https://filharmonia.szczecin.pl/pl/wydarzenia"
 VENUE_NAME = "Filharmonia im. Mieczysława Karłowicza"
@@ -36,15 +36,18 @@ class FilharmoniaAdapter:
 
             starts_at = datetime.fromisoformat(str(time_tag["datetime"]))
             url = urljoin(page.url, str(link["href"]))
+            offer = _text(item.select_one(".info .offer"))
+            period = _text(item.select_one(".info .period"))
 
             # Exhibitions are listed once per day under the same URL: merge them into one event.
-            if existing := by_url.get(url):
+            # Tours and repeated concerts share a URL too, but each date is a separate visit.
+            if "wystaw" not in fold(offer or ""):
+                url = f"{url}#{starts_at:%Y-%m-%dT%H:%M}"
+            elif existing := by_url.get(url):
                 existing.ends_at = max(existing.ends_at or existing.starts_at, starts_at)
                 existing.starts_at = min(existing.starts_at, starts_at)
                 continue
 
-            offer = _text(item.select_one(".info .offer"))
-            period = _text(item.select_one(".info .period"))
             by_url[url] = ScrapedEvent(
                 url=url,
                 title=clean_text(link.get_text(" ")) or "",

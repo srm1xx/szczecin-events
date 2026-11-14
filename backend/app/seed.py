@@ -76,6 +76,11 @@ VENUES = [
     ("Dom Kultury „13 Muz”", "Plac Żołnierza Polskiego 2"),
     ("Galeria Tworzę się", "Plac Żołnierza Polskiego 2"),
     ("Kościół pw. Świętych Piotra i Pawła", "ul. Tadeusza Mazowieckiego 1"),
+    ("Teatr Mały", "Deptak Bogusława 6"),
+    ("Teatr Lalek Pleciuga", "plac Teatralny 1"),
+    ("Zamek Książąt Pomorskich", "ul. Korsarzy 34"),
+    ("Kino Pionier 1907", "al. Wojska Polskiego 2"),
+    ("Enea Arena", "ul. Władysława Szafera 3/5"),
 ]
 
 # (name, base_url, parser_key, crawl_delay_ms) – parser_key must exist in app.scraping.adapters.ADAPTERS
@@ -83,6 +88,16 @@ SOURCES = [
     ("Dom Kultury 13 Muz", "https://13muz.eu", "muz13", 2000),
     ("Filharmonia im. Mieczysława Karłowicza", "https://filharmonia.szczecin.pl", "filharmonia", 3000),
     ("Teatr Kana", "https://teatrkana.pl", "teatr_kana", 3000),
+    ("Opera na Zamku", "https://opera.szczecin.pl", "opera", 3000),
+    ("Teatr Współczesny", "https://wspolczesny.szczecin.pl", "wspolczesny", 3000),
+    ("Teatr Lalek Pleciuga", "https://pleciuga.pl", "pleciuga", 3000),
+    ("Teatr Polski", "https://teatrpolski.eu", "teatr_polski", 3000),
+    ("Trafostacja Sztuki", "https://trafo.art", "trafo", 3000),
+    ("Zamek Książąt Pomorskich", "https://zamek.szczecin.pl", "zamek", 3000),
+    ("Kino Pionier 1907", "https://pionier1907.pl", "pionier", 3000),
+    ("Enea Arena", "https://eneaarena.pl", "enea_arena", 3000),
+    ("Muzeum Narodowe w Szczecinie", "https://muzeum.szczecin.pl", "muzeum", 3000),
+    ("Miejski Ośrodek Kultury", "https://mok.szczecin.pl", "mok", 3000),
 ]
 
 

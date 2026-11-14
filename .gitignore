@@ -27,6 +27,7 @@ Thumbs.db
 # Data
 *.log
 data/
+backend/.probe/
 
 # design-check screenshots
 frontend/.taste-skill/
