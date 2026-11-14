@@ -97,7 +97,7 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
         "ends_at": scraped.ends_at,
         "venue_id": venue.id if venue else None,
         "location_raw": scraped.venue_name,
-        "category_slug": guess_category(scraped.category_hint, scraped.title, scraped.description)
+        "category_slug": guess_category(scraped.title, scraped.description, scraped.category_hint)
         or scraped.default_category
         or "inne",
         "price_min": scraped.price_min,

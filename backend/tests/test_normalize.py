@@ -45,6 +45,18 @@ def test_dedup_key_keeps_same_day_shows_apart() -> None:
         ((None, "Pamiętam Was", "Spotkanie autorskie i promocja książki"), "edukacja"),
         (("Wystawa", "Dymy nad Bieszczadami"), "wystawa"),
         ((None, "Coś zupełnie innego"), None),
+        (("Hype Disco Festiwal 2026", None, "Koncert"), "impreza"),
+        (("Andrzejkowy bal maskowy",), "impreza"),
+        (("Lodowisko przy Enea Arenie", None, "Event"), "sport"),
+        (("King Szczecin – Dziki Warszawa", None, "Mecz"), "sport"),
+        (("XTB KSW 123", None, "Event"), "sport"),
+        # "impreza" alone is too broad in Polish; "Partyka" must not look like a party.
+        (("AfryKamera", "największa w Polsce impreza poświęcona kulturze"), None),
+        (
+            ("Ola Onabulé Quartet – Jazz pod choinkę", "w tym Eda Partyka, Magnusa Lindgrena"),
+            "koncert",
+        ),
+        (("Ciało – Umysł – Emocje", "kondycji sportowca ani żadnego doświadczenia"), None),
     ],
 )
 def test_guess_category(texts: tuple, expected: str | None) -> None:

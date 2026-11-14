@@ -14,6 +14,44 @@ _PRICE_RE = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(?:z[lł]|pln)", re.I)
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("dzieci", ("dla dzieci", "familijn", "rodzinn", "bajk", "malucho")),
     (
+        "sport",
+        (
+            "mecz",
+            " sport ",
+            "lodowisk",
+            "hokej",
+            "koszykow",
+            "siatkow",
+            "pilkarsk",
+            "pilka nozna",
+            " bieg ",
+            "turniej",
+            "zawody",
+            " joga ",
+            "fitness",
+            " ksw ",
+            " mma ",
+            "boks",
+        ),
+    ),
+    (
+        "impreza",
+        (
+            "impreza klubow",
+            "impreza tanecz",
+            "disco",
+            " party ",
+            "afterparty",
+            " bal ",
+            "bal maskow",
+            "potancowk",
+            "dancing",
+            "klubow",
+            " dj ",
+            "nightlife",
+        ),
+    ),
+    (
         "edukacja",
         (
             "warsztat",
@@ -45,10 +83,11 @@ CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ),
     ("wystawa", ("wystaw", "galeri", "wernisaz", "ekspozycj", "malarstw", "fotografi")),
     ("festiwal", ("festiwal", "jarmark", " targi ")),
-    ("impreza", ("potancowk", "dancing", "impreza", " dj ")),
-    ("sport", ("mecz", " bieg ", "turniej", "zawody", "joga", "fitness", " ksw ", " mma ", "boks")),
     ("spotkanie", ("spotkani", "dyskusj", "debat", "meetup")),
 ]
+
+# Site labels that say nothing useful – ignore them so the title can decide.
+_WEAK_HINTS = frozenset({"event", "inne", "other", "wydarzenie", "aktualnosci"})
 
 
 # Genitive month names as they appear in dates ("8 listopada"), keyed by their folded stem.
@@ -119,11 +158,9 @@ def dedup_key(title: str, starts_at: datetime) -> str:
 
 
 def guess_category(*texts: str | None) -> str | None:
-    for text in texts:
-        if not text:
-            continue
-        folded = f" {fold(text)} "
-        for slug, stems in CATEGORY_RULES:
-            if any(stem in folded for stem in stems):
-                return slug
+    """First matching rule across the texts wins. Bare labels like 'Event'/'Inne' are ignored."""
+    blobs = [f" {fold(text)} " for text in texts if text and fold(text) not in _WEAK_HINTS]
+    for slug, stems in CATEGORY_RULES:
+        if any(stem in blob for blob in blobs for stem in stems):
+            return slug
     return None
