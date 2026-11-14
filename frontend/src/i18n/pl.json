@@ -1,0 +1,12 @@
+{
+  "tagline": "Wszystkie wydarzenia w Szczecinie w jednym miejscu",
+  "feed": {
+    "empty": "Brak wydarzeń. Pierwsze pojawią się po uruchomieniu modułu pobierania danych."
+  },
+  "status": {
+    "label": "Stan API",
+    "ok": "połączono",
+    "degraded": "brak połączenia z bazą",
+    "offline": "API niedostępne"
+  }
+}

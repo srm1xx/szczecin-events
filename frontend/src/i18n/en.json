@@ -1,0 +1,12 @@
+{
+  "tagline": "Every event in Szczecin in one place",
+  "feed": {
+    "empty": "No events yet. They will appear once the data collection module runs."
+  },
+  "status": {
+    "label": "API status",
+    "ok": "connected",
+    "degraded": "database unavailable",
+    "offline": "API unreachable"
+  }
+}
