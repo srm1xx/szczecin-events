@@ -95,12 +95,14 @@ export const RouteIcon = () => (
 
 /** Herb miasta Szczecina (public domain, Polish governmental symbol). */
 export function Mark({ size = 28 }: { size?: number }) {
+  const height = Math.round(size * 1.32);
   return (
     <img
       className="brand-mark"
       src="/herb-szczecina.svg"
       width={size}
-      height={Math.round(size * 1.32)}
+      height={height}
+      style={{ width: size, height }}
       alt=""
       aria-hidden="true"
       decoding="async"

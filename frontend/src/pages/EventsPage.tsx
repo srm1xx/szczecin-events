@@ -10,7 +10,16 @@ import { EventCard, EventRow } from "../components/EventRow";
 import { ChevronLeft, ChevronRight, CloseIcon } from "../components/icons";
 import { SearchField } from "../components/SearchField";
 import { VenueMap } from "../components/VenueMap";
-import { DATE_PRESETS, type DatePreset, dayBounds, formatShortDate, formatStamp, presetRange } from "../lib/format";
+import {
+  DATE_PRESETS,
+  type DatePreset,
+  dayBounds,
+  formatShortDate,
+  formatStamp,
+  localDate,
+  presetRange,
+  todayLocal,
+} from "../lib/format";
 import { useMediaQuery } from "../lib/useMediaQuery";
 
 const PAGE_SIZE = 30;
@@ -71,7 +80,13 @@ export default function EventsPage() {
   const upcoming = useQuery({ queryKey: ["events", "total"], queryFn: () => getEvents({}, {}, 1, 1) });
   const featured = useQuery({
     queryKey: ["events", "featured"],
-    queryFn: () => getEvents({ withImage: true }, {}, 1, FEATURED_PER_PAGE * 2),
+    queryFn: async () => {
+      // Prefer not-yet-started events with photos; ongoing exhibitions otherwise float to the top.
+      const page = await getEvents({ withImage: true }, {}, 1, 40);
+      const today = todayLocal();
+      const soon = page.items.filter((event) => localDate(event.starts_at) >= today);
+      return { ...page, items: (soon.length >= FEATURED_PER_PAGE ? soon : page.items).slice(0, FEATURED_PER_PAGE * 2) };
+    },
   });
   const key = [q, category, free, venueId, when, day];
   const list = useInfiniteQuery({

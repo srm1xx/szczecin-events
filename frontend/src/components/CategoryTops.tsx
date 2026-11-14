@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { getEvents } from "../api/client";
+import { localDate, todayLocal } from "../lib/format";
 import { EventCard } from "./EventRow";
 
 const TOP_CATEGORIES = ["koncert", "teatr", "wystawa", "film", "dzieci", "sport", "impreza"] as const;
@@ -14,7 +15,12 @@ export function CategoryTops() {
   const queries = useQueries({
     queries: TOP_CATEGORIES.map((slug) => ({
       queryKey: ["events", "top", slug],
-      queryFn: () => getEvents({ category: [slug], withImage: true }, {}, 1, PER_CATEGORY),
+      queryFn: async () => {
+        const page = await getEvents({ category: [slug], withImage: true }, {}, 1, 16);
+        const today = todayLocal();
+        const soon = page.items.filter((event) => localDate(event.starts_at) >= today);
+        return { ...page, items: (soon.length ? soon : page.items).slice(0, PER_CATEGORY) };
+      },
       staleTime: 60_000,
     })),
   });
