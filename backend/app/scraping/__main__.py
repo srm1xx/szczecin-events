@@ -28,7 +28,7 @@ def dry_run(keys: list[str]) -> None:
         urls = {event.url for event in events}
         print(f"== {key}: {len(events)} events, {len(urls)} unique urls, {client.requests_made} requests")
         for event in sorted(events, key=lambda e: e.starts_at)[:6]:
-            category = guess_category(event.category_hint, event.title, event.description)
+            category = guess_category(event.title, event.description, event.category_hint)
             until = f" -> {event.ends_at:%d.%m}" if event.ends_at else ""
             print(
                 f"   {event.starts_at.astimezone(WARSAW):%d.%m %H:%M}{until} | {event.title[:60]}"

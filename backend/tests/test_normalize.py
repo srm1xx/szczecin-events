@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.scraping.normalize import dedup_key, fold, guess_category, parse_price
+from app.scraping.normalize import dedup_key, fold, guess_category, html_to_text, parse_price
 
 
 @pytest.mark.parametrize(
@@ -23,6 +23,11 @@ def test_parse_price(text: str | None, expected: tuple) -> None:
 
 def test_fold_strips_polish_diacritics() -> None:
     assert fold("Wieczór JAZZOWY – Łódź, Żółć!") == "wieczor jazzowy lodz zolc"
+
+
+def test_html_to_text_keeps_paragraphs() -> None:
+    text = html_to_text("<p>Pierwszy akapit.</p><p>Drugi<br>z linią.</p>")
+    assert text == "Pierwszy akapit.\n\nDrugi\nz linią."
 
 
 def test_dedup_key_uses_local_time_and_folded_title() -> None:

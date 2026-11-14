@@ -1,15 +1,25 @@
 [
- {
-  "file": "public/waly-chrobrego.jpg",
-  "media": "image",
-  "ref": "openverse:73a0b64c-c0c9-4bc8-9932-0a8c8b567641",
-  "title": "Szczecin - Wały Chrobrego - 25.08.2024 16-35-47",
-  "creator": "Photographs by Radosław Drożdżewski (User:Zwiadowca21)",
-  "creatorUrl": "https://commons.wikimedia.org/wiki/User:Zwiadowca21",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "page": "https://commons.wikimedia.org/w/index.php?curid=162211656",
-  "via": "Wikimedia Commons",
-  "credit": "\"Szczecin - Wały Chrobrego - 25.08.2024 16-35-47\" by Radosław Drożdżewski (User:Zwiadowca21), CC BY-SA 4.0, via Wikimedia Commons"
- }
+  {
+    "file": "public/waly-chrobrego.jpg",
+    "media": "image",
+    "ref": "openverse:73a0b64c-c0c9-4bc8-9932-0a8c8b567641",
+    "title": "Szczecin - Wały Chrobrego - 25.08.2024 16-35-47",
+    "creator": "Photographs by Radosław Drożdżewski (User:Zwiadowca21)",
+    "creatorUrl": "https://commons.wikimedia.org/wiki/User:Zwiadowca21",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "page": "https://commons.wikimedia.org/w/index.php?curid=162211656",
+    "via": "Wikimedia Commons",
+    "credit": "\"Szczecin - Wały Chrobrego - 25.08.2024 16-35-47\" by Radosław Drożdżewski (User:Zwiadowca21), CC BY-SA 4.0, via Wikimedia Commons"
+  },
+  {
+    "file": "public/herb-szczecina.svg",
+    "media": "image",
+    "title": "POL Szczecin COA",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:POL_Szczecin_COA.svg",
+    "page": "https://commons.wikimedia.org/wiki/File:POL_Szczecin_COA.svg",
+    "via": "Wikimedia Commons",
+    "credit": "Herb miasta Szczecina — domena publiczna (polski znak urzędowy), Wikimedia Commons"
+  }
 ]

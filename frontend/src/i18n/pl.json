@@ -36,6 +36,9 @@
     "sub_other": "{{count}} koncertu, spektaklu i wystawy z {{sources}} źródeł",
     "updated": "zaktualizowano {{time}}",
     "featured": "Najbliższe wydarzenia",
+    "byCategory": "Wyróżnione w kategoriach",
+    "byCategorySub": "Najbliższe wydarzenia z zdjęciem w każdej głównej kategorii.",
+    "seeAll": "Zobacz wszystkie",
     "pager": "{{page}} z {{pages}}",
     "prev": "Poprzednie",
     "next": "Następne",
@@ -57,6 +60,7 @@
   "list": {
     "title": "Wszystkie wydarzenia w Szczecinie",
     "titleCategory": "{{category}} w Szczecinie",
+    "titleDay": "Wydarzenia · {{day}}",
     "titleSearch": "Wyniki dla „{{q}}”",
     "count_one": "{{count}} wydarzenie",
     "count_few": "{{count}} wydarzenia",
@@ -74,6 +78,7 @@
     "retry": "Spróbuj ponownie",
     "view": "Widok",
     "viewList": "Lista",
+    "viewCalendar": "Kalendarz",
     "viewMap": "Mapa"
   },
   "map": {
@@ -136,6 +141,7 @@
     "about": "Agregator wydarzeń kulturalnych w Szczecinie. Dane zbierane automatycznie ze stron organizatorów; szczegóły i bilety zawsze u źródła.",
     "thesis": "Praca inżynierska, Zachodniopomorski Uniwersytet Technologiczny w Szczecinie",
     "photo": "Zdjęcie: „Szczecin – Wały Chrobrego” — Radosław Drożdżewski, CC BY-SA 4.0, Wikimedia Commons",
+    "crest": "Herb: Herb miasta Szczecina (domena publiczna, znak urzędowy)",
     "map": "Mapa i położenie miejsc: © autorzy OpenStreetMap"
   }
 }

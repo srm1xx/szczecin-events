@@ -93,24 +93,17 @@ export const RouteIcon = () => (
   </svg>
 );
 
+/** Herb miasta Szczecina (public domain, Polish governmental symbol). */
 export function Mark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#0b6e79" />
-      <path
-        d="M6 13.5c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 4.2-2 5-1"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6 20.5c2.5-2.4 5-2.4 7.5 0s5 2.4 7.5 0 4.2-2 5-1"
-        fill="none"
-        stroke="#9fd3da"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-    </svg>
+    <img
+      className="brand-mark"
+      src="/herb-szczecina.svg"
+      width={size}
+      height={Math.round(size * 1.32)}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+    />
   );
 }

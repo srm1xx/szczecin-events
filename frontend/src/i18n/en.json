@@ -34,6 +34,9 @@
     "sub_other": "{{count}} concerts, plays and exhibitions from {{sources}} sources",
     "updated": "updated {{time}}",
     "featured": "Coming up",
+    "byCategory": "Top in each category",
+    "byCategorySub": "Upcoming events with photos across the main categories.",
+    "seeAll": "See all",
     "pager": "{{page}} of {{pages}}",
     "prev": "Previous",
     "next": "Next",
@@ -55,6 +58,7 @@
   "list": {
     "title": "All events in Szczecin",
     "titleCategory": "{{category}} in Szczecin",
+    "titleDay": "Events · {{day}}",
     "titleSearch": "Results for “{{q}}”",
     "count_one": "{{count}} event",
     "count_other": "{{count}} events",
@@ -70,6 +74,7 @@
     "retry": "Try again",
     "view": "View",
     "viewList": "List",
+    "viewCalendar": "Calendar",
     "viewMap": "Map"
   },
   "map": {
@@ -130,6 +135,7 @@
     "about": "An aggregator of cultural events in Szczecin. Collected automatically from organisers' websites; details and tickets are always at the source.",
     "thesis": "Engineering thesis, West Pomeranian University of Technology in Szczecin",
     "photo": "Photo: “Szczecin – Wały Chrobrego” by Radosław Drożdżewski, CC BY-SA 4.0, Wikimedia Commons",
+    "crest": "Crest: Coat of arms of Szczecin (public domain, official emblem)",
     "map": "Map and venue locations: © OpenStreetMap contributors"
   }
 }

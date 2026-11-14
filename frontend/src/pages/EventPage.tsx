@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { calendarUrl, type EventDetail, type EventSummary, getEvent, getEvents } from "../api/client";
 import { EventCard, usePriceLabel } from "../components/EventRow";
 import { BackIcon, CalendarIcon, ExternalIcon, PinIcon, RouteIcon } from "../components/icons";
+import { Description } from "../components/Description";
 import { Media } from "../components/Media";
 import { VenueMap } from "../components/VenueMap";
 import { categoryName, formatDateTime, googleDirectionsUrl, googleMapsUrl, localDate } from "../lib/format";
@@ -112,9 +113,7 @@ function EventView({
         <div>
           <h2>{t("event.description")}</h2>
           {e.description ? (
-            <p className="description" lang={e.lang ?? undefined}>
-              {e.description}
-            </p>
+            <Description text={e.description} lang={e.lang} />
           ) : (
             <p className="description none">{t("event.noDescription")}</p>
           )}

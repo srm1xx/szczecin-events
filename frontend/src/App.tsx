@@ -83,6 +83,9 @@ function SiteFooter() {
           <a href="https://commons.wikimedia.org/w/index.php?curid=162211656" target="_blank" rel="noreferrer">
             {t("footer.photo")}
           </a>
+          <a href="https://commons.wikimedia.org/wiki/File:POL_Szczecin_COA.svg" target="_blank" rel="noreferrer">
+            {t("footer.crest")}
+          </a>
           <span>{t("footer.map")}</span>
         </div>
       </div>

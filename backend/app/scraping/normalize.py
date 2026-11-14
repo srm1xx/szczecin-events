@@ -120,9 +120,22 @@ def clean_text(value: str | None) -> str | None:
 
 
 def html_to_text(html: str | None) -> str | None:
+    """Plain text with paragraph breaks kept, so the event page can render readable blocks."""
     if not html:
         return None
-    return clean_text(BeautifulSoup(html, "lxml").get_text(" "))
+    soup = BeautifulSoup(html, "lxml")
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    for tag in soup.find_all(["p", "div", "li", "h1", "h2", "h3", "h4", "tr", "blockquote"]):
+        tag.insert_before("\n")
+        tag.append("\n")
+    text = soup.get_text("")
+    text = re.sub(r"[ \t\r\f\v]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text or None
 
 
 def fold(text: str) -> str:
