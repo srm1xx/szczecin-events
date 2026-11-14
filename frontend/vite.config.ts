@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
     server: {
       host: true,
       port: 5173,
+      // file events from a Windows bind mount do not reach the container
+      watch: env.VITE_POLL ? { usePolling: true, interval: 300 } : undefined,
       proxy: {
         "/api": env.VITE_API_PROXY ?? "http://localhost:8000",
       },

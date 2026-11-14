@@ -56,6 +56,7 @@ services:
     build: ./frontend
     environment:
       VITE_API_PROXY: http://backend:8000
+      VITE_POLL: "1"
     ports:
       - "5173:5173"
     volumes:

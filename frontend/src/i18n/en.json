@@ -1,12 +1,78 @@
 {
-  "tagline": "Every event in Szczecin in one place",
-  "feed": {
-    "empty": "No events yet. They will appear once the data collection module runs."
+  "nav": {
+    "events": "Events",
+    "sources": "Data sources",
+    "menu": "Menu",
+    "close": "Close",
+    "city": "Szczecin",
+    "language": "Language"
   },
-  "status": {
-    "label": "API status",
-    "ok": "connected",
-    "degraded": "database unavailable",
-    "offline": "API unreachable"
+  "events": {
+    "title": "Events in Szczecin",
+    "finding": "Today: {{today}} · upcoming: {{total}} · sources: {{sources}}",
+    "findingEmpty": "No upcoming events",
+    "updated": "Updated {{time}}",
+    "days": "Next 14 days",
+    "allDays": "All days",
+    "today": "Today",
+    "dayCount_one": "{{count}} event",
+    "dayCount_other": "{{count}} events",
+    "search": "Search: concert, jazz, play…",
+    "searchLabel": "Search events",
+    "allCategories": "All",
+    "freeOnly": "Free",
+    "range": "{{shown}} of {{total}}",
+    "more": "Show more",
+    "free": "Free entry",
+    "until": "until {{date}}",
+    "ongoing": "Ongoing",
+    "empty": "No events match these filters.",
+    "clear": "Clear filters",
+    "error": "Couldn't load events.",
+    "retry": "Try again",
+    "venueFilter": "Venue: {{name}}"
+  },
+  "event": {
+    "back": "All events",
+    "openSource": "Open source page",
+    "addToCalendar": "Add to calendar",
+    "description": "Description",
+    "noDescription": "The source gives no description. Full details are on the organiser's page.",
+    "details": "Details",
+    "when": "When",
+    "where": "Where",
+    "price": "Price",
+    "priceUnknown": "The source gives no price",
+    "category": "Category",
+    "sources": "Sources",
+    "method": "How the data was collected",
+    "methods": {
+      "api": "Organiser's REST API",
+      "jsonld": "schema.org data",
+      "parser": "HTML page parsing",
+      "llm": "Language model",
+      "manual": "Entered manually"
+    },
+    "moreAt": "More at {{venue}}",
+    "viewAll": "All at this venue",
+    "noMoreAt": "No other upcoming events at this venue.",
+    "notFound": "Event not found.",
+    "until": "until {{date}}"
+  },
+  "sources": {
+    "title": "Data sources",
+    "finding": "Sources: {{count}} · upcoming events: {{events}} · collected every {{hours}} h",
+    "source": "Source",
+    "upcoming": "Upcoming",
+    "lastRun": "Last run",
+    "pages": "Pages",
+    "newEvents": "New",
+    "status": "Status",
+    "run": "Run now",
+    "running": "Running…",
+    "never": "Not run yet",
+    "statuses": { "success": "Success", "failed": "Failed", "running": "Running" },
+    "error": "Couldn't load the sources.",
+    "note": "The collector honours robots.txt and keeps a delay between requests to the same server."
   }
 }

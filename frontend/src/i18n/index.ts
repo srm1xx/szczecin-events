@@ -17,9 +17,12 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+document.documentElement.lang = i18n.language;
 i18n.on("languageChanged", (lng) => {
   localStorage.setItem(STORAGE_KEY, lng);
   document.documentElement.lang = lng;
 });
+
+export const setLanguage = (lng: Language) => i18n.changeLanguage(lng);
 
 export default i18n;

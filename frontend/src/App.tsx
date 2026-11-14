@@ -1,42 +1,82 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 
-import { getHealth } from "./api/client";
-import { LANGUAGES } from "./i18n";
+import { CalendarIcon, CloseIcon, Mark, MenuIcon, SourcesIcon } from "./components/icons";
+import { setLanguage } from "./i18n";
+
+function Brand() {
+  const { t } = useTranslation();
+  return (
+    <div className="brand">
+      <Mark />
+      <div>
+        <div className="brand-name">Szczecin Events</div>
+        <div className="brand-scope">{t("nav.city")}</div>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const { t, i18n } = useTranslation();
-  const health = useQuery({ queryKey: ["health"], queryFn: getHealth, retry: false });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
 
-  const statusKey = health.isError ? "offline" : (health.data?.status ?? "offline");
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   return (
     <div className="app">
-      <header className="header">
-        <span className="brand">Szczecin Events</span>
-        <nav className="lang-switch" aria-label="Language">
-          {LANGUAGES.map((lng) => (
-            <button
-              key={lng}
-              type="button"
-              aria-pressed={i18n.resolvedLanguage === lng}
-              onClick={() => i18n.changeLanguage(lng)}
-            >
-              {lng.toUpperCase()}
-            </button>
-          ))}
-        </nav>
+      <header className="topbar">
+        <Brand />
+        <button
+          type="button"
+          className="btn ghost icon-btn menu-toggle"
+          aria-label={t("nav.menu")}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          <MenuIcon />
+        </button>
       </header>
 
-      <main className="main">
-        <h1>{t("tagline")}</h1>
-        <p className="muted">{t("feed.empty")}</p>
-      </main>
+      <aside className={menuOpen ? "sidebar open" : "sidebar"}>
+        <button
+          type="button"
+          className="btn ghost icon-btn sheet-close"
+          aria-label={t("nav.close")}
+          onClick={() => setMenuOpen(false)}
+        >
+          <CloseIcon />
+        </button>
+        <Brand />
+        <nav aria-label="Szczecin Events">
+          <NavLink to="/" end className="nav-item">
+            <CalendarIcon />
+            {t("nav.events")}
+          </NavLink>
+          <NavLink to="/sources" className="nav-item">
+            <SourcesIcon />
+            {t("nav.sources")}
+          </NavLink>
+        </nav>
+        <div className="bottom">
+          <span className="label" id="lang-label">
+            {t("nav.language")}
+          </span>
+          <div className="segmented" role="group" aria-labelledby="lang-label">
+            {(["pl", "en"] as const).map((lang) => (
+              <button key={lang} type="button" aria-pressed={i18n.language === lang} onClick={() => setLanguage(lang)}>
+                {lang === "pl" ? "Polski" : "English"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </aside>
 
-      <footer className="footer">
-        {t("status.label")}: {health.isPending ? "…" : t(`status.${statusKey}`)}
-        {health.data?.pgvector && ` · pgvector ${health.data.pgvector}`}
-      </footer>
+      <main className="canvas">
+        <Outlet />
+      </main>
     </div>
   );
 }

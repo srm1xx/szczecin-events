@@ -1,12 +1,80 @@
 {
-  "tagline": "Wszystkie wydarzenia w Szczecinie w jednym miejscu",
-  "feed": {
-    "empty": "Brak wydarzeń. Pierwsze pojawią się po uruchomieniu modułu pobierania danych."
+  "nav": {
+    "events": "Wydarzenia",
+    "sources": "Źródła danych",
+    "menu": "Menu",
+    "close": "Zamknij",
+    "city": "Szczecin",
+    "language": "Język"
   },
-  "status": {
-    "label": "Stan API",
-    "ok": "połączono",
-    "degraded": "brak połączenia z bazą",
-    "offline": "API niedostępne"
+  "events": {
+    "title": "Wydarzenia w Szczecinie",
+    "finding": "Dziś: {{today}} · nadchodzące: {{total}} · źródła: {{sources}}",
+    "findingEmpty": "Brak nadchodzących wydarzeń",
+    "updated": "Zaktualizowano {{time}}",
+    "days": "Najbliższe 14 dni",
+    "allDays": "Wszystkie dni",
+    "today": "Dziś",
+    "dayCount_one": "{{count}} wydarzenie",
+    "dayCount_few": "{{count}} wydarzenia",
+    "dayCount_many": "{{count}} wydarzeń",
+    "dayCount_other": "{{count}} wydarzenia",
+    "search": "Szukaj: koncert, jazz, spektakl…",
+    "searchLabel": "Szukaj wydarzeń",
+    "allCategories": "Wszystko",
+    "freeOnly": "Za darmo",
+    "range": "{{shown}} z {{total}}",
+    "more": "Pokaż więcej",
+    "free": "Wstęp wolny",
+    "until": "do {{date}}",
+    "ongoing": "Trwa",
+    "empty": "Brak wydarzeń dla tych filtrów.",
+    "clear": "Wyczyść filtry",
+    "error": "Nie udało się pobrać wydarzeń.",
+    "retry": "Spróbuj ponownie",
+    "venueFilter": "Miejsce: {{name}}"
+  },
+  "event": {
+    "back": "Wszystkie wydarzenia",
+    "openSource": "Otwórz źródło",
+    "addToCalendar": "Dodaj do kalendarza",
+    "description": "Opis",
+    "noDescription": "Źródło nie podaje opisu. Pełne informacje są na stronie organizatora.",
+    "details": "Szczegóły",
+    "when": "Termin",
+    "where": "Miejsce",
+    "price": "Cena",
+    "priceUnknown": "Źródło nie podaje ceny",
+    "category": "Kategoria",
+    "sources": "Źródła",
+    "method": "Pozyskanie danych",
+    "methods": {
+      "api": "REST API organizatora",
+      "jsonld": "Dane schema.org",
+      "parser": "Analiza strony HTML",
+      "llm": "Model językowy",
+      "manual": "Wprowadzone ręcznie"
+    },
+    "moreAt": "Więcej w: {{venue}}",
+    "viewAll": "Wszystkie w tym miejscu",
+    "noMoreAt": "Brak innych nadchodzących wydarzeń w tym miejscu.",
+    "notFound": "Nie znaleziono wydarzenia.",
+    "until": "do {{date}}"
+  },
+  "sources": {
+    "title": "Źródła danych",
+    "finding": "Źródła: {{count}} · nadchodzące wydarzenia: {{events}} · zbiór co {{hours}} h",
+    "source": "Źródło",
+    "upcoming": "Nadchodzące",
+    "lastRun": "Ostatni zbiór",
+    "pages": "Strony",
+    "newEvents": "Nowe",
+    "status": "Stan",
+    "run": "Uruchom",
+    "running": "Trwa…",
+    "never": "Jeszcze nie uruchomiono",
+    "statuses": { "success": "Sukces", "failed": "Błąd", "running": "W toku" },
+    "error": "Nie udało się pobrać listy źródeł.",
+    "note": "Moduł pobierania respektuje robots.txt i zachowuje odstęp między zapytaniami do jednego serwera."
   }
 }

@@ -4,16 +4,6 @@ from datetime import datetime
 from app.schemas.event import ORMModel
 
 
-class SourceOut(ORMModel):
-    id: uuid.UUID
-    name: str
-    base_url: str
-    parser_key: str
-    crawl_delay_ms: int
-    active: bool
-    last_run_at: datetime | None
-
-
 class ScrapeRunOut(ORMModel):
     id: uuid.UUID
     source_id: uuid.UUID
@@ -23,3 +13,15 @@ class ScrapeRunOut(ORMModel):
     pages_fetched: int
     new_events: int
     error: str | None
+
+
+class SourceOut(ORMModel):
+    id: uuid.UUID
+    name: str
+    base_url: str
+    parser_key: str
+    crawl_delay_ms: int
+    active: bool
+    last_run_at: datetime | None
+    upcoming_events: int
+    last_run: ScrapeRunOut | None
