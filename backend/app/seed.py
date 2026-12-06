@@ -87,6 +87,9 @@ VENUES = [
     ("Zamek Książąt Pomorskich", "ul. Korsarzy 34"),
     ("Kino Pionier 1907", "al. Wojska Polskiego 2"),
     ("Enea Arena", "ul. Władysława Szafera 3/5"),
+    ("Netto Arena", "ul. Władysława Szafera 3/5"),
+    ("Stadion Miejski im. Floriana Krygiera", "ul. Karłowicza 28"),
+    ("Loft Szczecin", "ul. Struga 70"),
 ]
 
 # (name, base_url, parser_key, crawl_delay_ms) – parser_key must exist in app.scraping.adapters.ADAPTERS
@@ -104,6 +107,7 @@ SOURCES = [
     ("Enea Arena", "https://eneaarena.pl", "enea_arena", 3000),
     ("Muzeum Narodowe w Szczecinie", "https://muzeum.szczecin.pl", "muzeum", 3000),
     ("Miejski Ośrodek Kultury", "https://mok.szczecin.pl", "mok", 3000),
+    ("Wydarzenia Szczecin", "https://wydarzenia.szczecin.eu", "wiadomosci", 2000),
 ]
 
 

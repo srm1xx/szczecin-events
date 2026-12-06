@@ -222,12 +222,24 @@ def _apply_filters(
 
 
 def _apply_search(stmt: Select, q: str) -> Select:
-    """Prefix match on every word, so 'koncert' also finds 'koncerty' and 'koncertu'."""
+    """Full-text OR semantic match. A query like 'muzyka dla dzieci' finds family concerts even
+    when those words do not appear verbatim, as long as events have embeddings."""
     words = re.findall(r"\w+", q)
-    if not words:
+    clauses = []
+    if words:
+        query = func.to_tsquery("simple", func.f_unaccent(" & ".join(f"{w}:*" for w in words)))
+        clauses.append(Event.search_tsv.op("@@")(query))
+    try:
+        from app.embeddings.encoder import embed_queries
+
+        vector = embed_queries([q])[0]
+        # Cosine distance below 0.45 ≈ similarity above 0.55 for MiniLM on short Polish queries.
+        clauses.append(Event.embedding.cosine_distance(vector) < 0.45)
+    except Exception:
+        pass
+    if not clauses:
         return stmt
-    query = func.to_tsquery("simple", func.f_unaccent(" & ".join(f"{w}:*" for w in words)))
-    return stmt.where(Event.search_tsv.op("@@")(query))
+    return stmt.where(or_(*clauses))
 
 
 def _ics_time(value: datetime) -> str:

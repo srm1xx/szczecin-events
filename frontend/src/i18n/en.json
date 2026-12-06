@@ -2,6 +2,7 @@
   "nav": {
     "home": "Szczecin Events — home",
     "sources": "Data sources",
+    "assistant": "Assistant",
     "forYou": "For you",
     "account": "Account",
     "login": "Log in",
@@ -170,6 +171,27 @@
     "statuses": { "success": "Success", "failed": "Failed", "running": "Running" },
     "error": "Couldn't load the sources.",
     "note": "The collector honours robots.txt and keeps a delay between requests to the same server. Venue locations come from OpenStreetMap (Nominatim)."
+  },
+  "stats": {
+    "total": "All events",
+    "upcoming": "Upcoming",
+    "withDescription": "With description",
+    "withImage": "With photo",
+    "withPrice": "With price",
+    "withCoords": "With map",
+    "withEmbedding": "With vector"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "lead": "Ask in Polish or English. The assistant picks events from the database and explains the choice. It only works when an LLM key is configured.",
+    "question": "Your question",
+    "placeholder": "e.g. free things to do with kids this weekend?",
+    "ask": "Ask",
+    "thinking": "Searching…",
+    "answer": "Answer",
+    "events": "Picked events",
+    "disabled": "The assistant is off. Set LLM_API_KEY or LLM_BASE_URL in .env and restart the backend.",
+    "error": "Could not get an answer."
   },
   "footer": {
     "about": "An aggregator of cultural events in Szczecin. Collected automatically from organisers' websites; details and tickets are always at the source.",

@@ -11,7 +11,7 @@ from app.core.db import SessionLocal
 from app.models import Event, EventOccurrence, RawDocument, ScrapeRun, Source, Venue
 from app.scraping.adapters import ADAPTERS
 from app.scraping.base import WARSAW, FetchedPage, ScrapedEvent
-from app.scraping.enrich import enrich_images
+from app.scraping.enrich import enrich_events
 from app.scraping.http import PoliteClient
 from app.scraping.normalize import dedup_key, guess_category, split_cancelled
 
@@ -40,7 +40,7 @@ def run_source(source_id: uuid.UUID) -> uuid.UUID:
                 for page in adapter.fetch_pages(client, today):
                     raw = _store_raw(session, source, page)
                     scraped = adapter.parse(page, today)
-                    enrich_images(client, scraped)
+                    enrich_events(client, scraped)
                     for event in scraped:
                         if _upsert_event(session, source, raw, event):
                             run.new_events += 1
@@ -100,8 +100,10 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
         "ends_at": scraped.ends_at,
         "venue_id": venue.id if venue else None,
         "location_raw": scraped.venue_name,
-        "category_slug": guess_category(scraped.title, scraped.description, scraped.category_hint)
-        or scraped.default_category
+        # Adapters that already know the site taxonomy (city calendar, cinema, …) win over
+        # keyword guessing, which otherwise mislabels e.g. a New Year's run as "dzieci".
+        "category_slug": scraped.default_category
+        or guess_category(scraped.title, scraped.description, scraped.category_hint)
         or "inne",
         "price_min": scraped.price_min,
         "price_max": scraped.price_max,
@@ -113,10 +115,15 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
     }
 
     if occurrence is not None:
+        event = occurrence.event
         for name, value in fields.items():
             if name == "image_url" and not value:
                 continue
-            setattr(occurrence.event, name, value)
+            if name == "description" and not _better_text(value, event.description):
+                continue
+            if name in {"price_min", "price_max", "is_free"} and value is None:
+                continue
+            setattr(event, name, value)
         occurrence.raw_document_id = raw.id
         return False
 
@@ -126,8 +133,15 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
         event = Event(**fields)
         session.add(event)
         session.flush()
-    elif scraped.image_url and not event.image_url:
-        event.image_url = scraped.image_url
+    else:
+        if scraped.image_url and not event.image_url:
+            event.image_url = scraped.image_url
+        if _better_text(scraped.description, event.description):
+            event.description = scraped.description
+        if scraped.price_min is not None and event.price_min is None:
+            event.price_min = scraped.price_min
+            event.price_max = scraped.price_max
+            event.is_free = scraped.is_free
     session.add(
         EventOccurrence(
             event_id=event.id, source_id=source.id, raw_document_id=raw.id, source_url=scraped.url
@@ -145,6 +159,14 @@ def _remove_occurrence(session: Session, occurrence: EventOccurrence) -> None:
     if not session.scalar(select(EventOccurrence.id).where(EventOccurrence.event_id == event.id).limit(1)):
         session.delete(event)
     session.flush()
+
+
+def _better_text(new: str | None, old: str | None) -> bool:
+    if not new:
+        return False
+    if not old:
+        return True
+    return len(new) > len(old) + 40
 
 
 def _get_or_create_venue(session: Session, name: str | None, address: str | None) -> Venue | None:

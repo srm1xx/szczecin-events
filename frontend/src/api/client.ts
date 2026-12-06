@@ -190,3 +190,40 @@ export const saveEvent = (id: string) =>
   });
 
 export const unsaveEvent = (id: string) => request<void>(`/me/events/${id}/save`, { method: "DELETE" });
+
+export type SourceQuality = {
+  source_id: string;
+  source_name: string;
+  parser_key: string;
+  events: number;
+  with_description: number;
+  with_image: number;
+  with_price: number;
+  with_coords: number;
+  last_run_at: string | null;
+  last_run_status: string | null;
+};
+
+export type Stats = {
+  generated_at: string;
+  events_total: number;
+  events_upcoming: number;
+  with_description: number;
+  with_image: number;
+  with_price: number;
+  with_coords: number;
+  with_embedding: number;
+  sources: SourceQuality[];
+};
+
+export const getStats = () => request<Stats>("/stats");
+
+export type AssistantStatus = { enabled: boolean; model: string | null };
+export type AssistantAnswer = { enabled: boolean; answer: string | null; events: EventSummary[] };
+
+export const getAssistantStatus = () => request<AssistantStatus>("/assistant/status");
+export const askAssistant = (question: string) =>
+  request<AssistantAnswer>("/assistant/ask", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });

@@ -2,6 +2,7 @@
   "nav": {
     "home": "Szczecin Events — strona główna",
     "sources": "Źródła danych",
+    "assistant": "Asystent",
     "forYou": "Dla Ciebie",
     "account": "Konto",
     "login": "Zaloguj",
@@ -176,6 +177,27 @@
     "statuses": { "success": "Sukces", "failed": "Błąd", "running": "W toku" },
     "error": "Nie udało się pobrać listy źródeł.",
     "note": "Moduł pobierania respektuje robots.txt i zachowuje odstęp między zapytaniami do jednego serwera. Położenie miejsc pochodzi z OpenStreetMap (Nominatim)."
+  },
+  "stats": {
+    "total": "Wszystkie wydarzenia",
+    "upcoming": "Nadchodzące",
+    "withDescription": "Z opisem",
+    "withImage": "Ze zdjęciem",
+    "withPrice": "Z ceną",
+    "withCoords": "Z mapą",
+    "withEmbedding": "Z wektorem"
+  },
+  "assistant": {
+    "title": "Asystent",
+    "lead": "Zadaj pytanie po polsku. Asystent wybiera wydarzenia z bazy i krótko wyjaśnia wybór. Działa tylko gdy w konfiguracji jest klucz LLM.",
+    "question": "Twoje pytanie",
+    "placeholder": "np. co robić w weekend z dziećmi za darmo?",
+    "ask": "Zapytaj",
+    "thinking": "Szukam…",
+    "answer": "Odpowiedź",
+    "events": "Wybrane wydarzenia",
+    "disabled": "Asystent jest wyłączony. Ustaw LLM_API_KEY lub LLM_BASE_URL w pliku .env i zrestartuj backend.",
+    "error": "Nie udało się uzyskać odpowiedzi."
   },
   "footer": {
     "about": "Agregator wydarzeń kulturalnych w Szczecinie. Dane zbierane automatycznie ze stron organizatorów; szczegóły i bilety zawsze u źródła.",

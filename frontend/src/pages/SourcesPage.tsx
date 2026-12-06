@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getMeta, getSources, runSource } from "../api/client";
+import { getMeta, getSources, getStats, runSource } from "../api/client";
 import { useAuth } from "../lib/auth";
 import { formatStamp } from "../lib/format";
 
@@ -17,6 +17,7 @@ export default function SourcesPage() {
   const [triggered, setTriggered] = useState<Record<string, number>>({});
 
   const meta = useQuery({ queryKey: ["meta"], queryFn: getMeta, staleTime: Infinity });
+  const stats = useQuery({ queryKey: ["stats"], queryFn: getStats, staleTime: 60_000 });
   const sources = useQuery({
     queryKey: ["sources"],
     queryFn: getSources,
@@ -56,6 +57,54 @@ export default function SourcesPage() {
         </p>
       </div>
 
+      {stats.data && (
+        <dl className="facts quality">
+          <div>
+            <dt>{t("stats.total")}</dt>
+            <dd>{stats.data.events_total}</dd>
+          </div>
+          <div>
+            <dt>{t("stats.upcoming")}</dt>
+            <dd>{stats.data.events_upcoming}</dd>
+          </div>
+          <div>
+            <dt>{t("stats.withDescription")}</dt>
+            <dd>
+              {stats.data.with_description}
+              <span className="sub">{pct(stats.data.with_description, stats.data.events_total)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("stats.withImage")}</dt>
+            <dd>
+              {stats.data.with_image}
+              <span className="sub">{pct(stats.data.with_image, stats.data.events_total)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("stats.withPrice")}</dt>
+            <dd>
+              {stats.data.with_price}
+              <span className="sub">{pct(stats.data.with_price, stats.data.events_total)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("stats.withCoords")}</dt>
+            <dd>
+              {stats.data.with_coords}
+              <span className="sub">{pct(stats.data.with_coords, stats.data.events_total)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("stats.withEmbedding")}</dt>
+            <dd>
+              {stats.data.with_embedding}
+              <span className="sub">{pct(stats.data.with_embedding, stats.data.events_total)}</span>
+            </dd>
+          </div>
+        </dl>
+      )}
+
       {sources.isError ? (
         <div className="state" role="alert">
           {t("sources.error")}
@@ -70,6 +119,8 @@ export default function SourcesPage() {
               <tr>
                 <th>{t("sources.source")}</th>
                 <th className="n">{t("sources.upcoming")}</th>
+                <th className="n">{t("stats.withImage")}</th>
+                <th className="n">{t("stats.withDescription")}</th>
                 <th>{t("sources.lastRun")}</th>
                 <th>{t("sources.status")}</th>
                 <th className="n">{t("sources.pages")}</th>
@@ -83,7 +134,7 @@ export default function SourcesPage() {
               {sources.isPending
                 ? Array.from({ length: 3 }, (_, i) => (
                     <tr key={i}>
-                      <td colSpan={7}>
+                      <td colSpan={9}>
                         <span className="skeleton" style={{ height: 24 }} />
                       </td>
                     </tr>
@@ -92,6 +143,7 @@ export default function SourcesPage() {
                     const lastRun = source.last_run;
                     const busy = isBusy(source.id);
                     const status = busy ? "running" : lastRun?.status;
+                    const quality = stats.data?.sources.find((row) => row.source_id === source.id);
                     return (
                       <tr key={source.id}>
                         <td>
@@ -103,6 +155,12 @@ export default function SourcesPage() {
                           </span>
                         </td>
                         <td className="n" data-label={t("sources.upcoming")}>{source.upcoming_events}</td>
+                        <td className="n" data-label={t("stats.withImage")}>
+                          {quality ? `${quality.with_image}/${quality.events}` : "—"}
+                        </td>
+                        <td className="n" data-label={t("stats.withDescription")}>
+                          {quality ? `${quality.with_description}/${quality.events}` : "—"}
+                        </td>
                         <td data-label={t("sources.lastRun")}>
                           {lastRun ? (
                             formatStamp(lastRun.finished_at ?? lastRun.started_at, lang)
@@ -135,4 +193,9 @@ export default function SourcesPage() {
       <p className="note">{t("sources.note")}</p>
     </div>
   );
+}
+
+function pct(part: number, total: number) {
+  if (!total) return "0%";
+  return `${Math.round((part / total) * 100)}%`;
 }

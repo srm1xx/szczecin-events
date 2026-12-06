@@ -9,6 +9,7 @@ from app.scraping.adapters.teatr_kana import TeatrKanaAdapter
 from app.scraping.adapters.teatr_polski import TeatrPolskiAdapter
 from app.scraping.adapters.trafo import TrafoAdapter
 from app.scraping.adapters.tribe import TribeEventsAdapter
+from app.scraping.adapters.wiadomosci import WiadomosciAdapter
 from app.scraping.adapters.zamek import ZamekAdapter
 from app.scraping.base import SourceAdapter
 
@@ -28,5 +29,6 @@ ADAPTERS: dict[str, SourceAdapter] = {
         EneaArenaAdapter(),
         MuzeumAdapter(),
         TribeEventsAdapter("mok", "https://mok.szczecin.pl", skip_categories=("Zajęcia cykliczne",)),
+        WiadomosciAdapter(),
     )
 }

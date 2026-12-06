@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # sent to Nominatim with every lookup, as its usage policy asks
     contact_email: str = ""
 
+    # Optional OpenAI-compatible chat API for the assistant (OpenAI, Gemini, Ollama, …).
+    llm_api_key: str = ""
+    llm_base_url: str = ""
+    llm_model: str = "gpt-4o-mini"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
