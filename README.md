@@ -72,7 +72,7 @@ CI: `.github/workflows/ci.yml` (pytest + tsc + build).
 
 ```
 backend/app/
-  api/           # events, auth, me, sources, stats, assistant
+  api/           # events, auth, me, sources, stats
   scraping/      # adapters, pipeline, enrich
   embeddings/    # MiniLM, taste, recommend
   text/          # structure_description
