@@ -1,3 +1,5 @@
+import { authToken } from "../lib/authToken";
+
 export type Category = { slug: string; name_pl: string; name_en: string };
 export type Venue = {
   id: string;
@@ -25,8 +27,16 @@ export type EventSummary = {
   image_url: string | null;
 };
 
+export type DescriptionBlock = {
+  type: "paragraph" | "heading" | "list" | "note";
+  text: string | null;
+  items: string[];
+};
+
 export type EventDetail = EventSummary & {
   description: string | null;
+  description_blocks: DescriptionBlock[];
+  description_note: string | null;
   lang: string | null;
   extraction_method: "api" | "jsonld" | "parser" | "llm" | "manual";
   sources: { source_name: string; url: string }[];
@@ -66,9 +76,41 @@ export type EventFilters = {
   withImage?: boolean;
 };
 
+export type UserProfile = {
+  category_slugs: string[];
+  price_max: number | null;
+  free_only: boolean;
+  updated_at: string;
+};
+
+export type User = {
+  id: string;
+  email: string;
+  display_name: string | null;
+  locale: string;
+  role: string;
+  profile: UserProfile;
+};
+
+export type TokenOut = { access_token: string; token_type: string };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, init);
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Content-Type") && init?.body) headers.set("Content-Type", "application/json");
+  const token = authToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`/api${path}`, { ...init, headers });
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try {
+      const body = await response.json();
+      if (body?.detail) detail = typeof body.detail === "string" ? body.detail : detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
+  }
+  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
@@ -107,7 +149,44 @@ export function getDayCounts(filters: EventFilters, days = 14): Promise<DayCount
 
 export const getMeta = () => request<{ city: string; scrape_interval_hours: number }>("/meta");
 export const getEvent = (id: string) => request<EventDetail>(`/events/${id}`);
+export const getSimilar = (id: string, limit = 8) =>
+  request<EventSummary[]>(`/events/${id}/similar?limit=${limit}`);
 export const calendarUrl = (id: string) => `/api/events/${id}/calendar.ics`;
 export const getCategories = () => request<Category[]>("/categories");
 export const getSources = () => request<Source[]>("/sources");
 export const runSource = (id: string) => request<{ status: string }>(`/sources/${id}/run`, { method: "POST" });
+
+export const register = (email: string, password: string, display_name?: string) =>
+  request<TokenOut>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, password, display_name, locale: "pl" }),
+  });
+
+export const login = (email: string, password: string) =>
+  request<TokenOut>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+export const getMe = () => request<User>("/auth/me");
+
+export const updateProfile = (body: {
+  category_slugs?: string[];
+  price_max?: number | null;
+  free_only?: boolean;
+  display_name?: string;
+  locale?: string;
+}) => request<User>("/me/profile", { method: "PUT", body: JSON.stringify(body) });
+
+export const getFeed = (limit = 40) => request<EventSummary[]>(`/me/feed?limit=${limit}`);
+export const getSaved = (page = 1, pageSize = 40) =>
+  request<EventPage>(`/me/saved?page=${page}&page_size=${pageSize}`);
+export const getSavedIds = async () => (await request<{ event_ids: string[] }>("/me/saved/ids")).event_ids;
+
+export const saveEvent = (id: string) =>
+  request<void>(`/me/events/${id}/interactions`, {
+    method: "POST",
+    body: JSON.stringify({ type: "save" }),
+  });
+
+export const unsaveEvent = (id: string) => request<void>(`/me/events/${id}/save`, { method: "DELETE" });

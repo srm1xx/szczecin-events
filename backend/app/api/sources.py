@@ -5,8 +5,9 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, s
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.deps import require_admin
 from app.core.db import get_db
-from app.models import Event, EventOccurrence, ScrapeRun, Source
+from app.models import Event, EventOccurrence, ScrapeRun, Source, User
 from app.schemas.source import ScrapeRunOut, SourceOut
 from app.scraping.pipeline import run_source
 
@@ -49,7 +50,12 @@ def list_sources(db: Session = Depends(get_db)) -> list[SourceOut]:
 
 
 @router.post("/sources/{source_id}/run", status_code=status.HTTP_202_ACCEPTED)
-def trigger_run(source_id: uuid.UUID, background: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+def trigger_run(
+    source_id: uuid.UUID,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+) -> dict:
     if db.get(Source, source_id) is None:
         raise HTTPException(status_code=404, detail="Source not found")
     background.add_task(run_source, source_id)

@@ -4,7 +4,16 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { EventSummary } from "../api/client";
-import { categoryName, formatPrice, formatShortDate, formatTime, formatWeekday, localDate } from "../lib/format";
+import {
+  categoryName,
+  formatListWhen,
+  formatPrice,
+  formatShortDate,
+  formatTime,
+  formatWeekday,
+  isMidnightLocal,
+  localDate,
+} from "../lib/format";
 import { Media } from "./Media";
 
 /** "od 40 zł", "40 zł", "Wstęp wolny", or null when the source gives no price. */
@@ -22,6 +31,48 @@ function untilLabel(event: EventSummary, lang: string, t: TFunction) {
   return t("list.until", { date: formatShortDate(event.ends_at, lang) });
 }
 
+function rowDateLabel(event: EventSummary, lang: string, t: TFunction) {
+  const ongoing = localDate(event.starts_at) < todaySafe();
+  const until = untilLabel(event, lang, t);
+  const multi = Boolean(until);
+  const untimed = isMidnightLocal(event.starts_at) && (!event.ends_at || isMidnightLocal(event.ends_at));
+
+  if (ongoing && multi) {
+    return (
+      <>
+        <strong>{t("list.ongoing")}</strong>
+        <span>{until}</span>
+      </>
+    );
+  }
+  if (multi && untimed) {
+    return (
+      <>
+        <strong>{formatShortDate(event.starts_at, lang)}</strong>
+        <span>{until}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <strong>{formatShortDate(event.starts_at, lang)}</strong>
+      <span className="num">
+        {formatWeekday(event.starts_at, lang)}
+        {!untimed && (
+          <>
+            <span className="sep"> · </span>
+            <span className="time">{formatTime(event.starts_at, lang)}</span>
+          </>
+        )}
+      </span>
+    </>
+  );
+}
+
+function todaySafe() {
+  return localDate(new Date());
+}
+
 /** One line of the listing: the date, the name with its venue, the price as the action. */
 export function EventRow({
   event,
@@ -37,8 +88,10 @@ export function EventRow({
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { label, free } = usePriceLabel(event);
-  const ongoing = localDate(event.starts_at) < localDate(new Date());
-  const meta = [event.venue?.name ?? event.location_raw, categoryName(event.category, lang), untilLabel(event, lang, t)]
+  const ongoing = localDate(event.starts_at) < todaySafe();
+  const until = untilLabel(event, lang, t);
+  // Keep "until" only in the date column when the event is already running — avoid the grey meta echo.
+  const meta = [event.venue?.name ?? event.location_raw, categoryName(event.category, lang), !ongoing ? until : null]
     .filter(Boolean)
     .join(" · ");
 
@@ -50,23 +103,7 @@ export function EventRow({
       onMouseEnter={() => onHover?.(event.venue?.id ?? null)}
       onMouseLeave={() => onHover?.(null)}
     >
-      <span className="row-date">
-        {ongoing ? (
-          <>
-            <strong>{t("list.ongoing")}</strong>
-            <span>{untilLabel(event, lang, t)}</span>
-          </>
-        ) : (
-          <>
-            <strong>{formatShortDate(event.starts_at, lang)}</strong>
-            <span className="num">
-              {formatWeekday(event.starts_at, lang)}
-              <span className="sep"> · </span>
-              <span className="time">{formatTime(event.starts_at, lang)}</span>
-            </span>
-          </>
-        )}
-      </span>
+      <span className="row-date">{rowDateLabel(event, lang, t)}</span>
       <span className="row-main">
         <span className="row-title">{event.title}</span>
         <span className="row-meta">{meta}</span>
@@ -95,9 +132,7 @@ export function EventCard({ event, index, onGround = false }: { event: EventSumm
       </span>
       <span className="card-title">{event.title}</span>
       <span className="card-meta">
-        {[`${formatShortDate(event.starts_at, lang)}, ${formatTime(event.starts_at, lang)}`, place]
-          .filter(Boolean)
-          .join(" · ")}
+        {[formatListWhen(event.starts_at, event.ends_at, lang), place].filter(Boolean).join(" · ")}
       </span>
       <span className="card-price">{label ?? t("list.details")}</span>
     </Link>

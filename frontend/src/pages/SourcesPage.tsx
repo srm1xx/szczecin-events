@@ -3,12 +3,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getMeta, getSources, runSource } from "../api/client";
+import { useAuth } from "../lib/auth";
 import { formatStamp } from "../lib/format";
 
 const STATUS_PILL = { success: "pill pos", failed: "pill neg", running: "pill" } as const;
 
 export default function SourcesPage() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const lang = i18n.language;
   const queryClient = useQueryClient();
   const [triggered, setTriggered] = useState<Record<string, number>>({});
@@ -114,9 +117,13 @@ export default function SourcesPage() {
                         <td className="n" data-label={t("sources.pages")}>{lastRun?.pages_fetched ?? "—"}</td>
                         <td className="n" data-label={t("sources.newEvents")}>{lastRun?.new_events ?? "—"}</td>
                         <td className="n run-cell">
-                          <button type="button" className="btn ink" disabled={busy} onClick={() => run.mutate(source.id)}>
-                            {busy ? t("sources.running") : t("sources.run")}
-                          </button>
+                          {isAdmin ? (
+                            <button type="button" className="btn ink" disabled={busy} onClick={() => run.mutate(source.id)}>
+                              {busy ? t("sources.running") : t("sources.run")}
+                            </button>
+                          ) : (
+                            <span className="dash">{t("sources.adminOnly")}</span>
+                          )}
                         </td>
                       </tr>
                     );

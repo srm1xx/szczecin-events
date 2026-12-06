@@ -111,8 +111,76 @@ export function formatDateTime(iso: string, lang: string): string {
   }).format(new Date(iso));
 }
 
+/** True when the event is stored at local midnight — used for exhibitions without a clock time. */
+export function isMidnightLocal(iso: string): boolean {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(iso))
+      .filter((part) => part.type === "hour" || part.type === "minute")
+      .map((part) => [part.type, part.value]),
+  );
+  return parts.hour === "00" && parts.minute === "00";
+}
+
+export function formatDateLong(iso: string, lang: string): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    timeZone: TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
+/** Card/list one-liner: hides 00:00 and prefers a date range for multi-day entries. */
+export function formatListWhen(startsAt: string, endsAt: string | null | undefined, lang: string): string {
+  const startDay = localDate(startsAt);
+  const endDay = endsAt ? localDate(endsAt) : startDay;
+  const multi = Boolean(endsAt && endDay !== startDay);
+  const untimed = isMidnightLocal(startsAt) && (!endsAt || isMidnightLocal(endsAt));
+
+  if (multi && untimed) {
+    return `${formatShortDate(startsAt, lang)} – ${formatShortDate(endsAt!, lang)}`;
+  }
+  if (untimed) return formatShortDate(startsAt, lang);
+  if (multi) {
+    return `${formatShortDate(startsAt, lang)}, ${formatTime(startsAt, lang)} – ${formatShortDate(endsAt!, lang)}`;
+  }
+  return `${formatShortDate(startsAt, lang)}, ${formatTime(startsAt, lang)}`;
+}
+
+/** Detail-page schedule: date-only for all-day spans, otherwise date+time (and a plain end date). */
+export function formatSchedule(
+  startsAt: string,
+  endsAt: string | null | undefined,
+  lang: string,
+): { primary: string; until: string | null } {
+  const multi = Boolean(endsAt && localDate(endsAt) !== localDate(startsAt));
+  const untimed = isMidnightLocal(startsAt) && (!endsAt || isMidnightLocal(endsAt));
+
+  if (multi && untimed) {
+    return {
+      primary: `${formatDateLong(startsAt, lang)} – ${formatDateLong(endsAt!, lang)}`,
+      until: null,
+    };
+  }
+  if (untimed) return { primary: formatDateLong(startsAt, lang), until: null };
+  return {
+    primary: formatDateTime(startsAt, lang),
+    until: multi && endsAt ? formatDateLong(endsAt, lang) : null,
+  };
+}
+
 export function formatStamp(iso: string, lang: string): string {
   const sameDay = localDate(iso) === todayLocal();
+  if (isMidnightLocal(iso)) {
+    return sameDay ? formatShortDate(iso, lang) : formatShortDate(iso, lang);
+  }
   const time = formatTime(iso, lang);
   if (sameDay) return time;
   return `${new Intl.DateTimeFormat(localeOf(lang), { timeZone: TIME_ZONE, day: "numeric", month: "short" }).format(new Date(iso))}, ${time}`;

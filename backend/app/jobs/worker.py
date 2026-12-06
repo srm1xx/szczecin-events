@@ -7,6 +7,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
+from app.embeddings.jobs import run_embedding_pass
 from app.geo import geocode_missing
 from app.scraping.base import WARSAW
 from app.scraping.pipeline import run_all
@@ -21,6 +22,10 @@ def collect() -> None:
             geocode_missing(session)
     except Exception:
         log.exception("Geocoding venues failed")
+    try:
+        run_embedding_pass()
+    except Exception:
+        log.exception("Embedding pass failed")
 
 
 def main() -> None:

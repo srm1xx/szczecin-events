@@ -181,8 +181,24 @@ a { color: inherit; text-decoration: none; }
 .card.on-ground .card-media { background: var(--surface); }
 
 /* a picture the source did not give: the venue's name set in the accent field */
-.poster { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 16px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; }
-.poster.small { padding: 10px; font-size: 14px; }
+.poster {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
+  padding: 16px; color: var(--accent-ink);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--accent-ink) 14%, transparent), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 82%, white), var(--accent-strong));
+}
+.poster-mark {
+  font-weight: 800; font-size: clamp(28px, 4vw, 42px); line-height: 1; letter-spacing: -0.04em;
+  opacity: 0.9;
+}
+.poster-name {
+  font-weight: 700; font-size: 14px; line-height: 1.25; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 18ch;
+}
+.poster.small { padding: 10px; gap: 4px; }
+.poster.small .poster-mark { font-size: 22px; }
+.poster.small .poster-name { font-size: 11px; }
 
 /* ---------- tabs and filters ---------- */
 .tabs-bar { position: sticky; top: 0; z-index: 20; background: var(--ground); }
@@ -314,8 +330,16 @@ a { color: inherit; text-decoration: none; }
 .event-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .event-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; padding-bottom: 96px; }
 .event-body h2, .more h2 { font-size: var(--fs-h2); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; }
-.description { max-width: 62ch; display: grid; gap: 1.05em; font-size: 18px; line-height: 1.75; color: var(--ink); }
+.description { max-width: 62ch; display: grid; gap: 20px; justify-items: start; font-size: 18px; line-height: 1.7; color: var(--ink); }
+.description-body { display: grid; gap: 0.9em; position: relative; width: 100%; }
+.description-body.faded::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; background: linear-gradient(to bottom, transparent, var(--ground)); pointer-events: none; }
 .description p { margin: 0; overflow-wrap: break-word; }
+.description h3 { margin: 0.6em 0 -0.3em; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.description ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.description li { position: relative; padding-left: 20px; overflow-wrap: break-word; }
+.description li::before { content: ""; position: absolute; left: 4px; top: 0.75em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent, currentColor); }
+.description a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.description p.note { font-size: var(--fs-small); color: var(--muted); }
 .description.none { color: var(--muted); font-size: 18px; line-height: 1.75; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 40px; padding: 24px; border-radius: var(--radius); background: var(--surface); }
 .facts dt { color: var(--muted); font-size: var(--fs-small); }
@@ -390,3 +414,29 @@ td.err { color: var(--negative-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }
+
+.wrap.narrow { max-width: 520px; }
+.auth-form { display: grid; gap: 16px; margin: 24px 0 16px; }
+.auth-form label, .auth-form fieldset { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.auth-form legend { font-weight: 700; margin-bottom: 4px; }
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"],
+.auth-form input:not([type]) {
+  width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 10px; padding: 12px 14px; font: inherit;
+}
+.auth-form .check { display: flex; align-items: center; gap: 10px; }
+.auth-form .check input { width: auto; }
+.auth-switch { color: var(--muted); }
+.form-error { color: #c44; margin: 0; }
+.form-note { color: var(--muted); margin: 0; }
+.muted.small { font-size: var(--fs-small); color: var(--muted); }
+.account-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.profile-form { max-width: 640px; }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer;
+}
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }

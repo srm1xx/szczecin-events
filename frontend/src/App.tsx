@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { CloseIcon, Mark, MenuIcon, MoonIcon, SunIcon } from "./components/icons";
 import { SearchField } from "./components/SearchField";
 import { type Language, LANGUAGES, setLanguage } from "./i18n";
+import { useAuth } from "./lib/auth";
 import { useTheme } from "./lib/theme";
 
 const NAV_CATEGORIES = ["koncert", "teatr", "wystawa", "dzieci"] as const;
@@ -48,6 +49,7 @@ function ThemeButton() {
 
 function NavLinks() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   return (
@@ -61,7 +63,17 @@ function NavLinks() {
           {t(`tabs.${slug}`)}
         </Link>
       ))}
+      {user && (
+        <NavLink to="/?feed=1" aria-current={params.get("feed") === "1" ? "page" : undefined}>
+          {t("nav.forYou")}
+        </NavLink>
+      )}
       <NavLink to="/sources">{t("nav.sources")}</NavLink>
+      {user ? (
+        <NavLink to="/account">{t("nav.account")}</NavLink>
+      ) : (
+        <NavLink to="/login">{t("nav.login")}</NavLink>
+      )}
     </>
   );
 }

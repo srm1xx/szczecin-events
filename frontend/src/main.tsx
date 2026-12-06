@@ -5,8 +5,13 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import App from "./App";
 import "./i18n";
+import { AuthProvider } from "./lib/auth";
+import AccountPage from "./pages/AccountPage";
 import EventPage from "./pages/EventPage";
 import EventsPage from "./pages/EventsPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import SavedPage from "./pages/SavedPage";
 import SourcesPage from "./pages/SourcesPage";
 import "./site.css";
 
@@ -33,6 +38,10 @@ const router = createBrowserRouter([
       { path: "/", element: <EventsPage /> },
       { path: "/events/:id", element: <EventPage /> },
       { path: "/sources", element: <SourcesPage /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
+      { path: "/account", element: <AccountPage /> },
+      { path: "/saved", element: <SavedPage /> },
     ],
   },
 ]);
@@ -40,7 +49,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,15 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { calendarUrl, type EventDetail, type EventSummary, getEvent, getEvents } from "../api/client";
+import {
+  calendarUrl,
+  type EventDetail,
+  type EventSummary,
+  getEvent,
+  getEvents,
+  getSimilar,
+  saveEvent,
+  unsaveEvent,
+} from "../api/client";
 import { EventCard, usePriceLabel } from "../components/EventRow";
 import { BackIcon, CalendarIcon, ExternalIcon, PinIcon, RouteIcon } from "../components/icons";
 import { Description } from "../components/Description";
 import { Media } from "../components/Media";
 import { VenueMap } from "../components/VenueMap";
-import { categoryName, formatDateTime, googleDirectionsUrl, googleMapsUrl, localDate } from "../lib/format";
+import { useAuth } from "../lib/auth";
+import { categoryName, formatSchedule, googleDirectionsUrl, googleMapsUrl } from "../lib/format";
 
 export default function EventPage() {
   const { id = "" } = useParams();
@@ -70,11 +80,38 @@ function EventView({
   lang: string;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user, savedIds, setSaved } = useAuth();
   const { label: price } = usePriceLabel(e);
   const place = e.venue?.name ?? e.location_raw;
-  const multiDay = e.ends_at && localDate(e.ends_at) !== localDate(e.starts_at);
+  const schedule = formatSchedule(e.starts_at, e.ends_at, lang);
   const source = e.sources[0];
   const located = e.venue && e.venue.lat != null && e.venue.lng != null ? e.venue : null;
+  const saved = savedIds.has(e.id);
+  const similar = useQuery({
+    queryKey: ["similar", e.id],
+    queryFn: () => getSimilar(e.id, 8),
+  });
+  const toggleSave = useMutation({
+    mutationFn: async () => {
+      if (!user) {
+        navigate(`/login?next=/events/${e.id}`);
+        return;
+      }
+      if (saved) {
+        await unsaveEvent(e.id);
+        setSaved(e.id, false);
+      } else {
+        await saveEvent(e.id);
+        setSaved(e.id, true);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["saved"] });
+      queryClient.invalidateQueries({ queryKey: ["feed"] });
+    },
+  });
 
   return (
     <div className="wrap">
@@ -86,8 +123,8 @@ function EventView({
         <div className="event-intro">
           <h1>{e.title}</h1>
           <p className="event-when">
-            {formatDateTime(e.starts_at, lang)}
-            {multiDay && e.ends_at && ` – ${formatDateTime(e.ends_at, lang)}`}
+            {schedule.primary}
+            {schedule.until && ` – ${schedule.until}`}
           </p>
           {place && (
             <p className="event-where">
@@ -101,6 +138,9 @@ function EventView({
                 <ExternalIcon />
               </a>
             )}
+            <button type="button" className={saved ? "btn ink" : "btn"} onClick={() => toggleSave.mutate()} disabled={toggleSave.isPending}>
+              {saved ? t("event.unsave") : t("event.save")}
+            </button>
             <a className="btn" href={calendarUrl(e.id)} download>
               <CalendarIcon />
               {t("event.addToCalendar")}
@@ -112,19 +152,23 @@ function EventView({
       <section className="event-body">
         <div>
           <h2>{t("event.description")}</h2>
-          {e.description ? (
-            <Description text={e.description} lang={e.lang} />
+          {e.description_blocks.length > 0 ? (
+            <Description blocks={e.description_blocks} lang={e.lang} />
           ) : (
             <p className="description none">{t("event.noDescription")}</p>
           )}
           <dl className="facts">
+            {e.description_note && (
+              <div>
+                <dt>{t("event.details")}</dt>
+                <dd>{e.description_note}</dd>
+              </div>
+            )}
             <div>
               <dt>{t("event.when")}</dt>
               <dd>
-                {formatDateTime(e.starts_at, lang)}
-                {multiDay && e.ends_at && (
-                  <span className="sub">{t("event.until", { date: formatDateTime(e.ends_at, lang) })}</span>
-                )}
+                {schedule.primary}
+                {schedule.until && <span className="sub">{t("event.until", { date: schedule.until })}</span>}
               </dd>
             </div>
             <div>
@@ -183,6 +227,19 @@ function EventView({
           </aside>
         )}
       </section>
+
+      {(similar.data?.length ?? 0) > 0 && (
+        <section className="more" aria-labelledby="similar-title">
+          <div className="more-head">
+            <h2 id="similar-title">{t("event.similar")}</h2>
+          </div>
+          <div className="cards">
+            {similar.data!.map((other, index) => (
+              <EventCard key={other.id} event={other} index={index} onGround />
+            ))}
+          </div>
+        </section>
+      )}
 
       {e.venue && others.length > 0 && (
         <section className="more" aria-labelledby="more-title">

@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import type { EventSummary } from "../api/client";
+import { monogram } from "../lib/format";
 
-/** The source's own picture, or the venue's name set in the accent field when there is none. */
+/** The source's own picture, or a short venue monogram when there is none. */
 export function Media({ event, small = false, eager = false }: { event: EventSummary; small?: boolean; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (event.image_url && !failed) {
@@ -16,9 +17,11 @@ export function Media({ event, small = false, eager = false }: { event: EventSum
       />
     );
   }
+  const label = event.venue?.name ?? event.location_raw ?? "Szczecin Events";
   return (
     <span className={small ? "poster small" : "poster"} aria-hidden="true">
-      {event.venue?.name ?? event.location_raw ?? "Szczecin"}
+      <span className="poster-mark">{monogram(label)}</span>
+      <span className="poster-name">{label}</span>
     </span>
   );
 }

@@ -9,9 +9,18 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.db import get_db
+from app.embeddings.recommend import similar_events, to_summaries
 from app.models import Event, EventOccurrence, Venue
-from app.schemas.event import EventDetail, EventPage, EventSourceOut, EventSummary, VenueOut
+from app.schemas.event import (
+    DescriptionBlock,
+    EventDetail,
+    EventPage,
+    EventSourceOut,
+    EventSummary,
+    VenueOut,
+)
 from app.scraping.base import WARSAW
+from app.text.structure import structure_description
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -119,13 +128,29 @@ def venue_pins(
 def get_event(event_id: uuid.UUID, db: Session = Depends(get_db)) -> EventDetail:
     event = _load_event(db, event_id)
     summary = EventSummary.model_validate(event).model_dump()
+    structured = structure_description(event.description, event.title)
     return EventDetail(
         **summary,
         description=event.description,
+        description_blocks=[
+            DescriptionBlock(type=b.type, text=b.text, items=b.items) for b in structured.blocks
+        ],
+        description_note=structured.note,
         lang=event.lang,
         extraction_method=event.extraction_method,
         sources=[EventSourceOut(source_name=o.source.name, url=o.source_url) for o in event.occurrences],
     )
+
+
+@router.get("/{event_id}/similar", response_model=list[EventSummary])
+def get_similar(
+    event_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    limit: int = Query(8, ge=1, le=20),
+) -> list[EventSummary]:
+    if db.get(Event, event_id) is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return to_summaries(similar_events(db, event_id, limit=limit))
 
 
 @router.get("/{event_id}/calendar.ics")

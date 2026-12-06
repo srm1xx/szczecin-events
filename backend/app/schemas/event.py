@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -43,8 +44,16 @@ class EventSourceOut(BaseModel):
     url: str
 
 
+class DescriptionBlock(BaseModel):
+    type: Literal["paragraph", "heading", "list", "note"]
+    text: str | None = None
+    items: list[str] = []
+
+
 class EventDetail(EventSummary):
     description: str | None
+    description_blocks: list[DescriptionBlock] = []
+    description_note: str | None = None
     lang: str | None
     extraction_method: str
     sources: list[EventSourceOut]

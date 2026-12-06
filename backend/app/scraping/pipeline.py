@@ -11,6 +11,7 @@ from app.core.db import SessionLocal
 from app.models import Event, EventOccurrence, RawDocument, ScrapeRun, Source, Venue
 from app.scraping.adapters import ADAPTERS
 from app.scraping.base import WARSAW, FetchedPage, ScrapedEvent
+from app.scraping.enrich import enrich_images
 from app.scraping.http import PoliteClient
 from app.scraping.normalize import dedup_key, guess_category, split_cancelled
 
@@ -38,7 +39,9 @@ def run_source(source_id: uuid.UUID) -> uuid.UUID:
             with PoliteClient(settings.scraper_user_agent, source.crawl_delay_ms / 1000) as client:
                 for page in adapter.fetch_pages(client, today):
                     raw = _store_raw(session, source, page)
-                    for event in adapter.parse(page, today):
+                    scraped = adapter.parse(page, today)
+                    enrich_images(client, scraped)
+                    for event in scraped:
                         if _upsert_event(session, source, raw, event):
                             run.new_events += 1
                     raw.extract_status = "done"
@@ -111,6 +114,8 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
 
     if occurrence is not None:
         for name, value in fields.items():
+            if name == "image_url" and not value:
+                continue
             setattr(occurrence.event, name, value)
         occurrence.raw_document_id = raw.id
         return False
@@ -121,6 +126,8 @@ def _upsert_event(session: Session, source: Source, raw: RawDocument, scraped: S
         event = Event(**fields)
         session.add(event)
         session.flush()
+    elif scraped.image_url and not event.image_url:
+        event.image_url = scraped.image_url
     session.add(
         EventOccurrence(
             event_id=event.id, source_id=source.id, raw_document_id=raw.id, source_url=scraped.url

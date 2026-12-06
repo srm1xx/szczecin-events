@@ -3,12 +3,13 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import { type EventFilters, getEvents, getSources, getVenuePins } from "../api/client";
+import { type EventFilters, getEvents, getFeed, getSources, getVenuePins } from "../api/client";
 import { CategoryTops } from "../components/CategoryTops";
 import { EventCard, EventRow } from "../components/EventRow";
 import { ChevronLeft, ChevronRight, CloseIcon } from "../components/icons";
 import { SearchField } from "../components/SearchField";
 import { VenueMap } from "../components/VenueMap";
+import { useAuth } from "../lib/auth";
 import {
   DATE_PRESETS,
   type DatePreset,
@@ -25,6 +26,7 @@ const TABS = ["koncert", "teatr", "wystawa", "dzieci", "spotkanie", "film", "fes
 
 export default function EventsPage() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const lang = i18n.language;
   const [params, setParams] = useSearchParams();
   const [hotVenue, setHotVenue] = useState<string | null>(null);
@@ -38,6 +40,7 @@ export default function EventsPage() {
   const venueId = params.get("venue");
   const q = params.get("q") ?? "";
   const free = params.get("free") === "1";
+  const forYou = params.get("feed") === "1" && Boolean(user);
   const view = params.get("view") === "map" ? "map" : "list";
 
   const filters: EventFilters = useMemo(
@@ -78,15 +81,22 @@ export default function EventsPage() {
     initialPageParam: 1,
     getNextPageParam: (last) => (last.page * last.page_size < last.total ? last.page + 1 : undefined),
     placeholderData: keepPreviousData,
+    enabled: !forYou,
+  });
+  const feed = useQuery({
+    queryKey: ["feed", "home"],
+    queryFn: () => getFeed(60),
+    enabled: forYou,
   });
   const pins = useQuery({
     queryKey: ["pins", q, category, free, when],
     queryFn: () => getVenuePins({ ...filters, venueId: undefined }, range),
     placeholderData: keepPreviousData,
+    enabled: !forYou,
   });
 
-  const events = list.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = list.data?.pages[0]?.total ?? 0;
+  const events = forYou ? (feed.data ?? []) : (list.data?.pages.flatMap((page) => page.items) ?? []);
+  const total = forYou ? events.length : (list.data?.pages[0]?.total ?? 0);
   const lastCollected = sources.data
     ?.map((s) => s.last_run?.finished_at)
     .filter((v): v is string => Boolean(v))
@@ -100,11 +110,13 @@ export default function EventsPage() {
   const venueName = pins.data?.find((p) => p.venue.id === venueId)?.venue.name;
   const hasFilters = Boolean(q || category || free || venueId || when);
 
-  const heading = q
-    ? t("list.titleSearch", { q })
-    : category
-      ? t("list.titleCategory", { category: t(`tabs.${category}`) })
-      : t("list.title");
+  const heading = forYou
+    ? t("list.titleFeed")
+    : q
+      ? t("list.titleSearch", { q })
+      : category
+        ? t("list.titleCategory", { category: t(`tabs.${category}`) })
+        : t("list.title");
 
   return (
     <>
@@ -218,13 +230,15 @@ export default function EventsPage() {
           <section className="list-col" aria-labelledby="list-title">
             <div className="listing-head">
               <h2 id="list-title">{heading}</h2>
-              <span className="count num">{list.data ? t("list.count", { count: total }) : ""}</span>
+              <span className="count num">
+                {(forYou ? feed.data : list.data) ? t("list.count", { count: total }) : ""}
+              </span>
               {phone && <ViewSwitch view={view} onChange={setView} />}
             </div>
 
             {view !== "map" && (
               <>
-                {list.isPending ? (
+                {(forYou ? feed.isPending : list.isPending) ? (
                   <div aria-busy="true">
                     {Array.from({ length: 8 }, (_, i) => (
                       <div key={i} className="skeleton-row">
@@ -234,10 +248,14 @@ export default function EventsPage() {
                       </div>
                     ))}
                   </div>
-                ) : list.isError ? (
+                ) : (forYou ? feed.isError : list.isError) ? (
                   <div className="state" role="alert">
                     {t("list.error")}
-                    <button type="button" className="btn ink" onClick={() => list.refetch()}>
+                    <button
+                      type="button"
+                      className="btn ink"
+                      onClick={() => (forYou ? feed.refetch() : list.refetch())}
+                    >
                       {t("list.retry")}
                     </button>
                   </div>
@@ -261,7 +279,7 @@ export default function EventsPage() {
                         onHover={setHotVenue}
                       />
                     ))}
-                    {list.hasNextPage && (
+                    {!forYou && list.hasNextPage && (
                       <div className="list-foot">
                         <span className="num">{t("list.shown", { shown: events.length, total })}</span>
                         <button

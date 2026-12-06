@@ -1,10 +1,16 @@
 """Idempotent seed of reference data: categories, well-known Szczecin venues and scraped sources."""
 
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import SessionLocal
-from app.models import Category, Source, Venue
+from app.core.security import hash_password
+from app.models import Category, Source, User, UserProfile, Venue
+
+ADMIN_EMAIL = "admin@szczecin.events"
+ADMIN_PASSWORD = "admin1234"
+DEMO_EMAIL = "demo@szczecin.events"
+DEMO_PASSWORD = "demo1234"
 
 CATEGORIES = [
     (
@@ -139,8 +145,56 @@ def seed() -> None:
             )
             .on_conflict_do_nothing(index_elements=["base_url"])
         )
+        _ensure_user(
+            session,
+            email=ADMIN_EMAIL,
+            password=ADMIN_PASSWORD,
+            display_name="Admin",
+            role="admin",
+            categories=["koncert", "teatr", "wystawa"],
+        )
+        _ensure_user(
+            session,
+            email=DEMO_EMAIL,
+            password=DEMO_PASSWORD,
+            display_name="Demo",
+            role="user",
+            categories=["koncert", "film", "dzieci"],
+        )
+
+
+def _ensure_user(
+    session,
+    *,
+    email: str,
+    password: str,
+    display_name: str,
+    role: str,
+    categories: list[str],
+) -> None:
+    user = session.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(
+            email=email,
+            password_hash=hash_password(password),
+            display_name=display_name,
+            locale="pl",
+            role=role,
+        )
+        user.profile = UserProfile(category_slugs=categories, free_only=False)
+        session.add(user)
+    else:
+        user.role = role
+        user.is_active = True
+        if user.profile is None:
+            user.profile = UserProfile(category_slugs=categories, free_only=False)
+        elif not user.profile.category_slugs:
+            user.profile.category_slugs = categories
 
 
 if __name__ == "__main__":
     seed()
-    print(f"Seeded {len(CATEGORIES)} categories, {len(VENUES)} venues and {len(SOURCES)} sources.")
+    print(
+        f"Seeded {len(CATEGORIES)} categories, {len(VENUES)} venues, {len(SOURCES)} sources, "
+        f"users {ADMIN_EMAIL} / {DEMO_EMAIL}."
+    )
