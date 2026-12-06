@@ -217,13 +217,3 @@ export type Stats = {
 };
 
 export const getStats = () => request<Stats>("/stats");
-
-export type AssistantStatus = { enabled: boolean; model: string | null };
-export type AssistantAnswer = { enabled: boolean; answer: string | null; events: EventSummary[] };
-
-export const getAssistantStatus = () => request<AssistantStatus>("/assistant/status");
-export const askAssistant = (question: string) =>
-  request<AssistantAnswer>("/assistant/ask", {
-    method: "POST",
-    body: JSON.stringify({ question }),
-  });

@@ -68,7 +68,6 @@ function NavLinks() {
           {t("nav.forYou")}
         </NavLink>
       )}
-      <NavLink to="/assistant">{t("nav.assistant")}</NavLink>
       <NavLink to="/sources">{t("nav.sources")}</NavLink>
       {user ? (
         <NavLink to="/account">{t("nav.account")}</NavLink>

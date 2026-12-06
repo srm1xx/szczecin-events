@@ -24,9 +24,6 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-szczecin}:${POSTGRES_PASSWORD:-szczecin}@db:5432/${POSTGRES_DB:-szczecin_events}
       JWT_SECRET: ${JWT_SECRET:-change-me}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
-      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
     ports:
       - "8000:8000"
     volumes:

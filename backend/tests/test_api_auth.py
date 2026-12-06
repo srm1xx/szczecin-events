@@ -62,12 +62,6 @@ def test_stats_endpoint() -> None:
     assert isinstance(body["sources"], list)
 
 
-def test_assistant_status() -> None:
-    response = client.get("/api/assistant/status")
-    assert response.status_code == 200
-    assert "enabled" in response.json()
-
-
 def test_event_detail_has_structured_description() -> None:
     listing = client.get("/api/events", params={"page_size": 20})
     assert listing.status_code == 200

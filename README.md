@@ -45,7 +45,6 @@ Skopiuj `.env.example` do `.env`. Przydatne zmienne:
 
 - `JWT_SECRET` – podpis tokenów
 - `CONTACT_EMAIL` – kontakt przy geokodowaniu Nominatim
-- `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` – asystent na `/assistant`. Bez klucza strona mówi, że asystent jest wyłączony. Pasuje OpenAI, Gemini (tryb OpenAI) albo lokalne Ollama.
 
 ## Funkcje
 
@@ -55,7 +54,6 @@ Skopiuj `.env.example` do `.env`. Przydatne zmienne:
 - Podobne wydarzenia na karcie szczegółów (pgvector + MiniLM 384-d)
 - Opisy rozbijane na nagłówki i listy, długie teksty zwijane
 - Metryki jakości danych na stronie Źródeł (`/api/stats`)
-- Asystent LLM (RAG): pytanie → kandydaci z embedingów → krótka odpowiedź
 
 ## Testy
 
@@ -78,9 +76,8 @@ backend/app/
   scraping/      # adapters, pipeline, enrich
   embeddings/    # MiniLM, taste, recommend
   text/          # structure_description
-  llm/           # opcjonalny klient chat
 frontend/src/
-  pages/         # Events, Event, Sources, Account, Assistant, …
+  pages/         # Events, Event, Sources, Account, …
 ```
 
 ## Scraping

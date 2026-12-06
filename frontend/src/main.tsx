@@ -7,7 +7,6 @@ import App from "./App";
 import "./i18n";
 import { AuthProvider } from "./lib/auth";
 import AccountPage from "./pages/AccountPage";
-import AssistantPage from "./pages/AssistantPage";
 import EventPage from "./pages/EventPage";
 import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
@@ -39,7 +38,6 @@ const router = createBrowserRouter([
       { path: "/", element: <EventsPage /> },
       { path: "/events/:id", element: <EventPage /> },
       { path: "/sources", element: <SourcesPage /> },
-      { path: "/assistant", element: <AssistantPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
       { path: "/account", element: <AccountPage /> },
